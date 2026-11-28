@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getEngineer, getProjectOwner } from "@/lib/auth";
+import { COWORKER_BUDGET_MESSAGE, isValidCoWorkerBudget } from "@/lib/coworker";
 
 const MIN_BUDGET = 2000;
 
@@ -14,6 +15,9 @@ const hireSchema = z.object({
   startDate: z.coerce.date().optional(),
   endDate: z.coerce.date().optional(),
   isCoWorker: z.boolean().optional().default(false),
+}).refine((d) => !d.isCoWorker || isValidCoWorkerBudget(d.budget), {
+  message: COWORKER_BUDGET_MESSAGE,
+  path: ["budget"],
 });
 
 // Projects this engineer is hiring for

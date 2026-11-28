@@ -23,6 +23,7 @@ export async function GET( req: NextRequest, { params }: { params: Promise<{ inv
             title: true,
             description: true,
             budget: true, 
+            isCoWorker: true,
             instruments: true,
             resources: true, 
             createdAt: true,

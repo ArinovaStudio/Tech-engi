@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Calendar } from "lucide-react";
+import { COWORKER_DAY_RATE } from "@/lib/coworker";
 
 export interface Project {
   id: string;
@@ -48,7 +49,7 @@ export function CoWorkerBadge({ show }: { show?: boolean }) {
   if (!show) return null;
   return (
     <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
-      Co-worker for a day
+      Co-worker for a day · ₹{COWORKER_DAY_RATE.toLocaleString("en-IN")}/day
     </span>
   );
 }

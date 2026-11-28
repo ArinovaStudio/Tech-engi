@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { CoWorkerBadge } from "@/components/project/ProjectUI";
 
 interface InvitationProject {
     title: string;
+    isCoWorker?: boolean;
+    earnings?: number;
 }
 
 interface Invitation {
@@ -122,6 +125,17 @@ export default function InvitationCard({ invitationsData, onAccept, onReject, on
                                                     }
                                                 )}
                                             </p>
+
+                                            {invitation.project.isCoWorker && (
+                                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                    <CoWorkerBadge show />
+                                                    {invitation.project.earnings !== undefined && (
+                                                        <span className="text-[13px] font-semibold text-green-600">
+                                                            You earn ₹{invitation.project.earnings.toLocaleString("en-IN")}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
 

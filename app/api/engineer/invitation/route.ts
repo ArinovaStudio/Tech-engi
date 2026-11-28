@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
             title: true,
             description: true,
             budget: true,
+            isCoWorker: true,
             instruments: true,
             createdAt: true,
           }

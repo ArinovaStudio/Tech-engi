@@ -4,18 +4,22 @@ import React, { useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { todayLocalString } from "@/lib/projectDates";
+import { COWORKER_DAY_RATE, COWORKER_MAX_DAYS, coWorkerBudget } from "@/lib/coworker";
 
 const MIN_BUDGET = 2000;
 
 export function HireEngineerModal({ onClose, initial }: { onClose: () => void; initial?: { title: string; description: string; budget: number } }) {
   const router = useRouter();
   const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: initial ? String(initial.budget) : "", startDate: "", endDate: "" });
+  // Opening from the /co-worker booking form preselects the fixed-price job type.
+  const [coWorker, setCoWorker] = useState(!!initial);
+  const [days, setDays] = useState(initial ? Math.max(1, Math.round(initial.budget / COWORKER_DAY_RATE)) : 1);
   const [instruments, setInstruments] = useState<string[]>([]);
   const [instrInput, setInstrInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const budget = Number(form.budget) || 0;
+  const budget = coWorker ? coWorkerBudget(days) : Number(form.budget) || 0;
   const inputCls =
     "w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-[var(--primary)] bg-[var(--input-bg)] text-[var(--text-primary)]";
 
@@ -44,7 +48,7 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
           instruments,
           startDate: form.startDate || undefined,
           endDate: form.endDate || undefined,
-          isCoWorker: !!initial,
+          isCoWorker: coWorker,
         }),
       });
       const data = await res.json();
@@ -91,6 +95,35 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
                 value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} disabled={loading} required />
             </div>
             <div>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Job type *</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" disabled={loading} onClick={() => setCoWorker(false)}
+                  className={`px-3 py-2 rounded-lg border text-xs text-left cursor-pointer ${!coWorker ? "border-[var(--primary)] bg-[var(--primary-light)] font-semibold" : "border-[var(--border)]"}`}>
+                  Project<span className="block font-normal text-[10px] text-[var(--text-muted)]">You set the budget</span>
+                </button>
+                <button type="button" disabled={loading} onClick={() => setCoWorker(true)}
+                  className={`px-3 py-2 rounded-lg border text-xs text-left cursor-pointer ${coWorker ? "border-[var(--primary)] bg-[var(--primary-light)] font-semibold" : "border-[var(--border)]"}`}>
+                  Co-worker for a day<span className="block font-normal text-[10px] text-[var(--text-muted)]">Fixed ₹{COWORKER_DAY_RATE.toLocaleString("en-IN")}/day</span>
+                </button>
+              </div>
+            </div>
+            {coWorker ? (
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Days</label>
+              <div className="flex items-center gap-3">
+                <button type="button" disabled={loading || days <= 1} onClick={() => setDays((d) => Math.max(1, d - 1))}
+                  className="w-8 h-8 rounded-lg border border-[var(--border)] cursor-pointer disabled:opacity-40">−</button>
+                <span className="text-sm font-semibold w-6 text-center">{days}</span>
+                <button type="button" disabled={loading || days >= COWORKER_MAX_DAYS} onClick={() => setDays((d) => Math.min(COWORKER_MAX_DAYS, d + 1))}
+                  className="w-8 h-8 rounded-lg border border-[var(--border)] cursor-pointer disabled:opacity-40">+</button>
+                <span className="text-sm text-[var(--text-primary)]">Total: <span className="font-bold">₹{budget.toLocaleString("en-IN")}</span></span>
+              </div>
+              <p className="text-[10px] text-[var(--text-muted)] mt-1.5 p-2 bg-blue-50 rounded border border-blue-100">
+                25% advance: <span className="font-bold text-[var(--primary)]">₹{(budget * 0.25).toLocaleString("en-IN")}</span>
+              </p>
+            </div>
+            ) : (
+            <div>
               <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Budget (₹) *</label>
               <input type="number" className={inputCls} placeholder="Min ₹2,000" min={MIN_BUDGET} value={form.budget}
                 onChange={(e) => setForm({ ...form, budget: e.target.value })} disabled={loading} required />
@@ -100,6 +133,7 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
                 </p>
               )}
             </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Start Date</label>

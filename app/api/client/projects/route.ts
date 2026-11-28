@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getClient } from "@/lib/auth";
 import { z } from "zod";
+import { COWORKER_BUDGET_MESSAGE, isValidCoWorkerBudget } from "@/lib/coworker";
 
 export async function GET(req: NextRequest) {
   try {
@@ -135,6 +136,9 @@ const projectSchema = z.object({
   startDate: z.coerce.date().optional(),
   endDate: z.coerce.date().optional(),
   isCoWorker: z.boolean().optional().default(false),
+}).refine((d) => !d.isCoWorker || isValidCoWorkerBudget(d.budget), {
+  message: COWORKER_BUDGET_MESSAGE,
+  path: ["budget"],
 });
 
 export async function POST(req: NextRequest) {

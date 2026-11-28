@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/auth";
 import { deleteFile, uploadFile } from "@/lib/uploads";
+import { emitBoardChanged } from "@/lib/realtime";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ taskId: string }> }) {
   try {
@@ -55,6 +56,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ task
     if (error || !user) {
       return NextResponse.json({ success: false, message: error || "Unauthorized" }, { status: 401 });
     }
+    if (user.role === "CLIENT") return NextResponse.json({ success: false, message: "Clients have read-only access to the board" }, { status: 403 });
 
     const { taskId } = await params;
 
@@ -118,6 +120,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ task
       include: { assignee: { select: { name: true, image: true } } }
     });
 
+    emitBoardChanged(existingTask.projectId);
     return NextResponse.json({ success: true, message: "Task details updated" }, { status: 200 });
   } catch {
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
@@ -130,6 +133,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ t
     if (error || !user){
         return NextResponse.json({ success: false, message: error || "Unauthorized" }, { status: 401 });
     }
+    if (user.role === "CLIENT") return NextResponse.json({ success: false, message: "Clients have read-only access to the board" }, { status: 403 });
 
     const { taskId } = await params;
 
@@ -150,6 +154,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ t
     }
 
     await prisma.kanbanTask.delete({ where: { id: taskId } });
+    emitBoardChanged(task.projectId);
 
     return NextResponse.json({ success: true, message: "Task deleted successfully" }, { status: 200 });
   } catch {

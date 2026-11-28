@@ -1,6 +1,7 @@
 "use client";
 
 import KanbanTab from "./KanbanTab";
+import ClientBoardTab from "./ClientBoardTab";
 import OverviewTab from "./OverviewTab";
 import WorkDoneTab from "./WorkDoneTab";
 // import TeamTab from "./TeamTab";
@@ -30,6 +31,9 @@ export default function TabContent({ activeTab, project }: any) {
 
     case "Tasks":
       return <KanbanTab projectId={project.id} />;
+
+    case "Board":
+      return <ClientBoardTab projectId={project.id} />;
 
     case "Credentials":
       return <CredentialsTab projectId={project.id} />;

@@ -14,6 +14,7 @@ import {
   LucideLoader,
   LucideXCircle,
   BellElectric,
+  Eye,
 } from "lucide-react";
 // import { SidePanel } from '@/app/(admin)/(main)/kanban/page';
 import toast from "react-hot-toast";
@@ -46,7 +47,7 @@ interface Task {
   tags: string[];
   comments: Comment[];
   attachments: Array<{ id: string; name: string; size: string; type: string }>;
-  status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "ON_HOLD";
+  status: "NOT_STARTED" | "IN_PROGRESS" | "IN_REVIEW" | "COMPLETED" | "ON_HOLD";
 }
 
 const priorityClasses = {
@@ -62,7 +63,7 @@ type NewTaskShape = {
   priority: "LOW" | "MEDIUM" | "HIGH";
   dueDate: string;
   tags: string[];
-  status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "ON_HOLD";
+  status: "NOT_STARTED" | "IN_PROGRESS" | "IN_REVIEW" | "COMPLETED" | "ON_HOLD";
   attachments: File[] | null;
   projectId: string;
 };
@@ -258,6 +259,7 @@ const NewTaskModal: React.FC<{
                 >
                   <option value="NOT_STARTED">Assigned</option>
                   <option value="IN_PROGRESS">In Progress</option>
+                  <option value="IN_REVIEW">In Review</option>
                   <option value="ON_HOLD">On Hold</option>
                 </select>
               </div>
@@ -497,6 +499,7 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
     { id: "ON_HOLD", title: "On Hold", icon: BellElectric, color: "orange" },
     { id: "NOT_STARTED", title: "Not Started", icon: User, color: "blue" },
     { id: "IN_PROGRESS", title: "In Progress", icon: Clock, color: "yellow" },
+    { id: "IN_REVIEW", title: "In Review", icon: Eye, color: "purple" },
     { id: "COMPLETED", title: "Completed", icon: CheckCircle2, color: "green" },
   ];
 
@@ -1085,7 +1088,7 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
       </div>
 
       <div className="max-w-[1600px] mx-auto px-6 py-6">
-        <div id="kanban-columns" className="grid grid-cols-4 gap-6">
+        <div id="kanban-columns" className="grid grid-cols-5 gap-6">
           {columns.map((column) => {
             const Icon = column.icon;
             const columnTasks = getTasksByStatus(column.id as Task["status"]);
@@ -1100,7 +1103,9 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
                           ? "bg-yellow-50 text-yellow-600"
                           : column.color === "orange"
                             ? "bg-orange-50 text-orange-600"
-                            : "bg-green-50 text-green-600"
+                            : column.color === "purple"
+                              ? "bg-purple-50 text-purple-600"
+                              : "bg-green-50 text-green-600"
                         }`}
                     >
                       <Icon className="w-5 h-5" />

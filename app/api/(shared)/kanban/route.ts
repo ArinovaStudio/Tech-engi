@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/auth";
 import { uploadFile } from "@/lib/uploads";
+import { emitBoardChanged } from "@/lib/realtime";
 
 export async function GET(req: NextRequest) {
   try {
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest) {
   try {
     const { user, error } = await getUser();
     if (error || !user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    if (user.role === "CLIENT") return NextResponse.json({ success: false, message: "Clients have read-only access to the board" }, { status: 403 });
 
     const formData = await req.formData();
     const projectId = formData.get("projectId") as string;
@@ -116,6 +118,7 @@ export async function POST(req: NextRequest) {
       include: { assignee: { select: { name: true, image: true } } }
     });
 
+    emitBoardChanged(projectId);
     return NextResponse.json({ success: true, message: "Task created successfully", task }, { status: 201 });
   } catch {
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });

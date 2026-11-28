@@ -9,7 +9,7 @@ import Link from "next/link";
 import InviteEngineerModal from "@/components/clients/InviteEngineerModal";
 
 // Tab definitions
-const CLIENT_TABS = ["Overview", "Tasks", "Milestones", "Credentials", "Assets", "Report Issue", "Chat", "Payout"];
+const CLIENT_TABS = ["Overview", "Board", "Milestones", "Credentials", "Assets", "Report Issue", "Chat", "Payout"];
 
 function getTabsForRole() {
   return CLIENT_TABS;

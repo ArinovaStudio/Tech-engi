@@ -5,6 +5,7 @@ import next from "next";
 import { Server } from "socket.io";
 import registerDirectChatHandlers from "./socket/directChatHandler";
 import registerProjectChatHandlers from "./socket/projectChatHandler";
+import registerBoardHandlers from "./socket/boardHandler";
 import { startInvitationExpiryJob } from "./lib/invitationExpiry";
 
 const dev = process.env.NODE_ENV !== "production";
@@ -26,6 +27,8 @@ app.prepare().then(() => {
   const io = new Server(httpServer, {
     cors: { origin: "*", methods: ["GET", "POST"] }
   });
+
+  (globalThis as typeof globalThis & { __io?: Server }).__io = io;
 
   io.engine.on("connection_error", (err: { code?: number; message?: string; context?: unknown }) => {
     console.warn(`[socket] connection_error code=${err.code} message=${err.message}`);
@@ -66,6 +69,7 @@ app.prepare().then(() => {
 
     registerDirectChatHandlers(io, socket);
     registerProjectChatHandlers(io, socket);
+    registerBoardHandlers(io, socket);
 
     socket.on("disconnect", (reason) => {
       console.log(`[socket] disconnected ${socket.id}: ${reason}`);

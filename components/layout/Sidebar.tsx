@@ -36,6 +36,7 @@ const ADMIN_NAV: NavItem[] = [
 
 const CLIENT_NAV: NavItem[] = [
   { label: "Dashboard", icon: <LayoutDashboard size={20} />, href: "/client" },
+  { label: "Projects", icon: <FolderKanban size={20} />, href: "/client/project" },
   { label: "Message", icon: <MessageSquare size={20} />, href: "/client/message" },
   { label: "Report Issue", icon: <Bug size={20} />, href: "/client/reportissue" },
   { label: "Assets", icon: <Paperclip size={20} />, href: "/client/assets" },

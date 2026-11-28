@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { Plus, Search, Filter, Users, Clock, CheckCircle, XCircle, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { Project, User, STATUS_META, ProjectCard } from "@/components/project/ProjectUI"; 
+import { Project, User, STATUS_META, ProjectCard } from "@/components/project/ProjectUI";
 import { takeCoWorkerDraft, type CoWorkerDraft } from "@/lib/coworkerDraft";
-import { CreateProjectModal } from "@/components/project/CreateProjectModal"; 
+import { CreateProjectModal } from "@/components/project/CreateProjectModal";
 
 export default function ClientProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -13,10 +13,14 @@ export default function ClientProjectsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [coworkerDraft, setCoworkerDraft] = useState<CoWorkerDraft | null>(null);
   const { user } = useAuth() as { user: User };
+
   useEffect(() => {
     if (!user?.email) return;
     const d = takeCoWorkerDraft(user.email);
-    if (d) { setCoworkerDraft(d); setShowCreate(true); }
+    if (d) {
+      setCoworkerDraft(d);
+      setShowCreate(true);
+    }
   }, [user?.email]);
 
   const [search, setSearch] = useState("");
@@ -47,7 +51,7 @@ export default function ClientProjectsPage() {
         search: debouncedSearch,
         status: statusFilter,
         page: page.toString(),
-        limit: "15"
+        limit: "15",
       }).toString();
 
       const res = await fetch(`/api/client/projects?${query}`);
@@ -75,36 +79,23 @@ export default function ClientProjectsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold  text-[var(--text-primary)]">
+            <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
               My Projects
             </h1>
-            <p className="text-xs  text-[var(--text-muted)] mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Manage your projects and track progress
             </p>
           </div>
-          <button onClick={() => setShowCreate(true)} className="px-4 py-2 text-white rounded-lg flex items-center gap-2  text-sm font-semibold hover:bg-[#e89b45] transition-colors" style={{ background: "var(--primary)" }}>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="px-4 py-2 text-white rounded-lg flex items-center gap-2 text-sm font-semibold hover:bg-[#e89b45] transition-colors"
+            style={{ background: "var(--primary)" }}
+          >
             <Plus size={15} /> New Project
           </button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
-          {[
-            { label: "Total", value: stats.total, icon: <Users size={16} />, color: "text-[var(--text-primary)]" },
-            { label: "Active", value: stats.active, icon: <Clock size={16} />, color: "text-green-600" },
-            { label: "Completed", value: stats.completed, icon: <CheckCircle size={16} />, color: "text-blue-600" },
-          ].map((s) => (
-            <div key={s.label} className="bg-white border border-[var(--border)] rounded-xl p-4 flex items-center gap-3 shadow-sm dark:bg-card">
-              <div className={`${s.color}`}>{s.icon}</div>
-              <div>
-                <p className={`text-xl font-bold  ${s.color}`}>{s.value}</p>
-                <p className="text-[10px]  text-[var(--text-muted)]">{s.label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Responsive Search & Filters */}
+        {/* 1. Search & Filters (Top) */}
         <div className="flex flex-col md:flex-row items-center gap-3 bg-white p-3 rounded-xl border border-[var(--border)] shadow-sm dark:bg-card">
           <div className="relative w-full md:w-64 shrink-0">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -128,12 +119,29 @@ export default function ClientProjectsPage() {
               ))}
             </select>
           </div>
-          <span className="text-xs  text-[var(--text-muted)] px-2 font-medium w-full md:w-auto text-center md:text-left mt-1 md:mt-0">
+          <span className="text-xs text-[var(--text-muted)] px-2 font-medium w-full md:w-auto text-center md:text-left mt-1 md:mt-0">
             {totalItems} results found
           </span>
         </div>
 
-        {/* Content */}
+        {/* 2. Stats Boxes (Middle) */}
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            { label: "Total", value: stats.total, icon: <Users size={16} />, color: "text-[var(--text-primary)]" },
+            { label: "Active", value: stats.active, icon: <Clock size={16} />, color: "text-green-600" },
+            { label: "Completed", value: stats.completed, icon: <CheckCircle size={16} />, color: "text-blue-600" },
+          ].map((s) => (
+            <div key={s.label} className="bg-white border border-[var(--border)] rounded-xl p-4 flex items-center gap-3 shadow-sm dark:bg-card">
+              <div className={`${s.color}`}>{s.icon}</div>
+              <div>
+                <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+                <p className="text-[10px] text-[var(--text-muted)]">{s.label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 3. Project Cards (Bottom) */}
         {loading ? (
           <div className="flex items-center justify-center py-24">
             <Loader2 className="animate-spin text-[var(--primary)]" size={36} />
@@ -141,21 +149,23 @@ export default function ClientProjectsPage() {
         ) : projects.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center bg-white border border-[var(--border)] rounded-xl dark:bg-card">
             <XCircle size={40} className="text-[var(--border)] mb-3" />
-            <p className="text-sm  font-semibold text-[var(--text-primary)]">No projects found</p>
-            <p className="text-xs  text-[var(--text-muted)] mt-1">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">No projects found</p>
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               {search === "" && statusFilter === "ALL" ? "Create your first project to get started." : "Try adjusting your search or filter."}
             </p>
           </div>
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {projects.map((p) => <ProjectCard key={p.id} project={p} />)}
+              {projects.map((p) => (
+                <ProjectCard key={p.id} project={p} />
+              ))}
             </div>
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between pt-6 border-t border-gray-200 mt-6 dark:border-slate-800">
-                <span className="text-sm text-[var(--text-muted)] ">
+                <span className="text-sm text-[var(--text-muted)]">
                   Page <span className="font-semibold text-[var(--text-primary)]">{page}</span> of {totalPages}
                 </span>
 
@@ -181,7 +191,14 @@ export default function ClientProjectsPage() {
         )}
       </div>
 
-      {showCreate && <CreateProjectModal onClose={() => setShowCreate(false)} onCreated={fetchProjects} user={user} initial={coworkerDraft ?? undefined} />}
+      {showCreate && (
+        <CreateProjectModal
+          onClose={() => setShowCreate(false)}
+          onCreated={fetchProjects}
+          user={user}
+          initial={coworkerDraft ?? undefined}
+        />
+      )}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUser } from "@/lib/auth";
 import { deleteFile, uploadFile } from "@/lib/uploads";
+import { emitBoardChanged } from "@/lib/realtime";
 
 export async function PATCH(
   req: NextRequest,
@@ -15,6 +16,7 @@ export async function PATCH(
         { status: 401 }
       );
     }
+    if (user.role === "CLIENT") return NextResponse.json({ success: false, message: "Clients have read-only access to milestones" }, { status: 403 });
 
     const { milestoneId } = await params;
     const formData = await req.formData();
@@ -76,6 +78,7 @@ export async function PATCH(
       where: { id: milestoneId },
       data: data,
     });
+    emitBoardChanged(existingMilestone.projectId);
 
     return NextResponse.json(
       { success: true, message: "Milestone updated" },
@@ -101,6 +104,7 @@ export async function DELETE(
         { status: 401 }
       );
     }
+    if (user.role === "CLIENT") return NextResponse.json({ success: false, message: "Clients have read-only access to milestones" }, { status: 403 });
 
     const { milestoneId } = await params;
 
@@ -129,6 +133,7 @@ export async function DELETE(
     }
 
     await prisma.milestone.delete({ where: { id: milestoneId } });
+    emitBoardChanged(milestone.projectId);
 
     return NextResponse.json(
       { success: true, message: "Milestone deleted successfully" },

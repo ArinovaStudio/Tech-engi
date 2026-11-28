@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Loader, AlertCircle, Filter, Search, Calendar, Plus, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import ClientOverview from '@/components/clients/analytics/ClientOverview';
 import DesignOverview from '@/components/clients/analytics/DesignOverview';
@@ -47,6 +48,15 @@ const ProjectAnalyticsView = ({ projectAnalytics, projectId, setShowProjects, us
           <p className="text-gray-600 dark:text-gray-400 mt-1">Analytics dashboard for your project</p>
         </div>
         <div className="flex items-center gap-3">
+          {projectId && (
+            <Link
+              href={`/client/project/${projectId}`}
+              className="px-4 py-2 border border-[var(--border)] hover:bg-[var(--primary-light)] rounded-lg transition-colors whitespace-nowrap font-medium text-sm"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              View Board
+            </Link>
+          )}
           <button
             id="invite-engineer-btn"
             onClick={() => setShowInviteModal(true)}

@@ -406,6 +406,8 @@ model Milestone {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   completed   Boolean       @default(false)
+  approvedAt  DateTime?
+  approvedById String?
   description String?
   addedBy     User          @relation(fields: [addedById], references: [id], onDelete: Cascade)
   project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -423,6 +425,8 @@ model KanbanTask {
   status      KanbanTaskStatus   @default(NOT_STARTED)
   tags        String[]
   attachments String[]
+  approvedAt  DateTime?
+  approvedById String?
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
   comments    KanbanComment[]
@@ -600,6 +604,7 @@ enum KanbanTaskStatus {
   ON_HOLD
   NOT_STARTED
   IN_PROGRESS
+  IN_REVIEW
   COMPLETED
 }
 

@@ -20,6 +20,7 @@ interface Project {
   createdAt: string;
   advancePaid?: boolean;
   isFinalPaymentMade?: boolean;
+  isCoWorker?: boolean;
 }
 
 const STATUS_META: Record<string, { label: string; color: string }> = {

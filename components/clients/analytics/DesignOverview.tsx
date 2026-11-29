@@ -253,8 +253,8 @@ const DesignOverview = ({ data }: { data: any }) => {
     (designSystem?.colors?.length ?? 0) > 0;
 
   return (
-    <div className="dark:bg-gray-900 mt-10 flex gap-6 items-stretch">
-      <div id="design-system" className="w-[35%] h-[380px] bg-gray-100 dark:bg-gray-800 rounded-2xl p-6 border-2 border-blue-200 dark:border-blue-800 relative">
+    <div className="dark:bg-gray-900 mt-10 flex flex-col xl:flex-row gap-8 xl:gap-6 items-stretch">
+      <div id="design-system" className="w-full xl:w-[35%] min-h-[380px] xl:h-[380px] min-w-0 bg-gray-100 dark:bg-gray-800 rounded-2xl p-6 border-2 border-blue-200 dark:border-blue-800 relative">
 
         <div className="absolute top-0 left-6 -translate-y-1/2 z-20">
           <span className="bg-blue-500 text-white px-5 py-2 leading-none rounded-md text-sm font-medium whitespace-nowrap">
@@ -364,12 +364,12 @@ const DesignOverview = ({ data }: { data: any }) => {
         </div>
       </div>
 
-      <div className="w-[65%] h-[370px] rounded-[24px] border border-[#d6d6d6] dark:border-gray-700 bg-[#f5f5f5] dark:bg-gray-800 overflow-hidden">
+      <div className="w-full xl:w-[65%] xl:h-[370px] min-w-0 rounded-[24px] border border-[#d6d6d6] dark:border-gray-700 bg-[#f5f5f5] dark:bg-gray-800 overflow-hidden">
 
-        <div className="grid grid-cols-3 h-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 xl:h-full">
 
           {/* LEFT SECTION */}
-          <div className="p-5 border-r border-[#d6d6d6] dark:border-gray-700 flex flex-col gap-30">
+          <div className="p-5 border-b md:border-b-0 md:border-r border-[#d6d6d6] dark:border-gray-700 flex flex-col gap-8 md:gap-30">
 
             {/* Status */}
             <div>
@@ -384,7 +384,7 @@ const DesignOverview = ({ data }: { data: any }) => {
 
             {/* Days */}
             <div>
-              <h2 className="text-[30px] leading-none font-black text-black font-id dark:text-white">
+              <h2 className="text-2xl sm:text-[30px] leading-none font-black text-black font-id dark:text-white">
                 <p
                   className={
                     daysDifference === null
@@ -417,7 +417,7 @@ const DesignOverview = ({ data }: { data: any }) => {
           </div>
 
           {/* CENTER SECTION */}
-          <div id="current-phase" className="p-5 border-r border-[#d6d6d6]">
+          <div id="current-phase" className="p-5 border-b md:border-b-0 md:border-r border-[#d6d6d6] dark:border-gray-700">
             <div>
               <h3 className="text-[18px] font-medium text-[#7d7d7d] font-id">
                 Current Phase
@@ -492,7 +492,7 @@ const DesignOverview = ({ data }: { data: any }) => {
         <div>
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
             <div
-              className=" w-full max-w-6xl h-[90vh] bg-white rounded-2xl shadow-2xl border overflow-hidden flex flex-col dark:bg-card"
+              className=" w-full max-w-6xl h-[90dvh] bg-white rounded-2xl shadow-2xl border overflow-hidden flex flex-col dark:bg-card"
             >
               {/* Header */}
               <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 dark:bg-card">
@@ -831,7 +831,7 @@ const DesignOverview = ({ data }: { data: any }) => {
 
                 <div className="space-y-5 border rounded-xl p-5 bg-white dark:bg-card">
 
-                  <div className="flex justify-between px-1">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:justify-between px-1">
 
                     {/* Brand Name */}
 
@@ -877,7 +877,7 @@ const DesignOverview = ({ data }: { data: any }) => {
 
                     {/* Brand Feel */}
 
-                    <div className="w-[38%]">
+                    <div className="w-full sm:w-[38%]">
 
                       <label className="block text-sm font-semibold mb-2">
 
@@ -1153,7 +1153,7 @@ const DesignOverview = ({ data }: { data: any }) => {
 
                   {/* Fonts */}
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                     <div>
 
@@ -1691,7 +1691,7 @@ const DesignOverview = ({ data }: { data: any }) => {
 
                     {/* Add New Guideline */}
 
-                    <div className="grid grid-cols-[180px_1fr_auto] gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr_auto] gap-2">
 
                       <input
 

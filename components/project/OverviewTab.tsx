@@ -106,11 +106,11 @@ export default function OverviewTab({ project }: { project: any }) {
       {showSubmitModal && <SubmitReviewModal showModel={setShowSubmitModal} projectData={project} />}
       {showProgressModal && <ProgressModal current={currentProgress} onClose={() => setShowProgressModal(false)} onSave={handleProgressUpdate} saving={updating} />}
 
-      <div className="bg-gray-50 dark:bg-background" style={{ padding: "1.5rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+      <div className="bg-gray-50 dark:bg-background grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 p-3 sm:p-6">
 
         {/* LEFT COLUMN */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+        <div className="min-w-0" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
 
             {/* Overall Progress */}
             <div id="overall-progress" style={{ ...cardStyle, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
@@ -224,7 +224,7 @@ export default function OverviewTab({ project }: { project: any }) {
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 dark:text-slate-400">Layout Style</p>
                         <div className="space-y-2">
                           {Object.entries(project.designSystem.layoutStyle).map(([key, value]: any) => (
-                            <div key={key} className="grid grid-cols-[160px_1fr] items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
+                            <div key={key} className="grid grid-cols-[110px_1fr] sm:grid-cols-[160px_1fr] items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
                               <span className="text-xs font-semibold text-gray-700 capitalize dark:text-slate-300">{key}</span>
                               <span className="text-sm text-gray-900 dark:text-slate-100">{String(value)}</span>
                             </div>
@@ -238,7 +238,7 @@ export default function OverviewTab({ project }: { project: any }) {
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 dark:text-slate-400">Visual Guidelines</p>
                         <div className="space-y-2">
                           {Object.entries(project.designSystem.visualGuidelines).map(([key, value]: any) => (
-                            <div key={key} className="grid grid-cols-[160px_1fr] items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
+                            <div key={key} className="grid grid-cols-[110px_1fr] sm:grid-cols-[160px_1fr] items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
                               <span className="text-xs font-semibold text-gray-700 capitalize dark:text-slate-300">{key}</span>
                               <span className="text-sm text-gray-900 dark:text-slate-100">{String(value)}</span>
                             </div>
@@ -259,7 +259,7 @@ export default function OverviewTab({ project }: { project: any }) {
         </div>
 
         {/* RIGHT COLUMN */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+        <div className="min-w-0" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <div id="project-summary-card" style={cardStyle}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "1rem" }}>
               <h2 id="dashboard-title" style={{ fontSize: 16, fontWeight: 700, color: T.text, margin: 0 }}>Project Information</h2>
@@ -273,7 +273,7 @@ export default function OverviewTab({ project }: { project: any }) {
             </div>
 
             {/* ACTION BUTTONS */}
-            <div style={{ marginBottom: "1rem", display: "flex", gap: 10 }}>
+            <div style={{ marginBottom: "1rem", display: "flex", flexWrap: "wrap", gap: 10 }}>
               {isEngineer && project.status === "IN_PROGRESS" && (
                 <button onClick={() => setShowSubmitModal(true)} style={{ padding: "8px 16px", background: T.primary, border: "none", borderRadius: 8, color: "#fff", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
                   <Send size={15} /> Submit for Review
@@ -301,8 +301,8 @@ export default function OverviewTab({ project }: { project: any }) {
 
               {/* Title & Description */}
               <div id="project-description">
-                <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600, color: T.text }}>{project.title}</h3>
-                <p style={{ margin: 0, fontSize: 13, color: T.textSec, lineHeight: 1.6 }}>{project.description}</p>
+                <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600, color: T.text, overflowWrap: "anywhere" }}>{project.title}</h3>
+                <p style={{ margin: 0, fontSize: 13, color: T.textSec, lineHeight: 1.6, overflowWrap: "anywhere" }}>{project.description}</p>
               </div>
 
               {(isAdmin || isEngineer) && (project.budget != null || project.earnings != null) && (

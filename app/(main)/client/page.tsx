@@ -41,13 +41,13 @@ const ProjectAnalyticsView = ({ projectAnalytics, projectId, setShowProjects, us
   const [showInviteModal, setShowInviteModal] = useState(false);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div id="dashboard-title">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{projectAnalytics?.overview?.name || 'Project Analytics'}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white break-words">{projectAnalytics?.overview?.name || 'Project Analytics'}</h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">Analytics dashboard for your project</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {projectId && (
             <Link
               href={`/client/project/${projectId}`}
@@ -143,7 +143,7 @@ const ClientAnalyticsDashboard = () => {
           } else {
             setProjectsList(res.projects || []);
             const urlId = new URLSearchParams(window.location.search).get('projectId');
-            if (urlId && res.projects?.some((p: any) => p.id === urlId)) {
+            if (urlId && res.projects?.some((p: any) => p.id === urlId && p.advancePaid)) {
               setProjectId(urlId);
               setShowProjects(false);
             }
@@ -229,12 +229,12 @@ const ClientAnalyticsDashboard = () => {
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">My Projects</h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">Select a project to view analytics</p>
         </div>
-        <div className="flex flex-row items-center gap-3">
-          <div className="relative">
+        <div className="flex flex-row flex-wrap items-center gap-2 sm:gap-3">
+          <div className="relative w-full sm:w-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={16} />
             <input type="text" placeholder="Search projects..." value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-slate-700"
+              className="w-full sm:w-auto pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-slate-700"
             />
           </div>
           <div className="relative">

@@ -114,7 +114,7 @@ const NewTaskModal: React.FC<{
           className="absolute inset-0 bg-black/50 backdrop-blur-sm"
           onClick={onClose}
         />
-        <div className="relative w-full max-w-2xl rounded-2xl shadow-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-card">
+        <div className="relative w-full max-w-2xl rounded-2xl shadow-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-card">
           <div className="sticky top-0 z-10 border-b px-6 py-4 border-[var(--border)] bg-white dark:bg-card">
             <div className="flex items-center justify-between">
               <h2
@@ -1045,17 +1045,17 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
   return (
     <div className="min-h-screen transition-colors duration-200">
       <div className="border-b border-[var(--border)] sticky top-0 z-10 bg-white dark:bg-card">
-        <div className="max-w-[1600px] mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1
               id="kanban-title"
-              className="text-2xl font-bold"
+              className="text-xl sm:text-2xl font-bold"
               style={{ color: "var(--text-primary)" }}
             >
               Project Kanban Board
             </h1>
-            <div className="flex items-center gap-3">
-              <div className="relative">
+            <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+              <div className="relative flex-1 sm:flex-none">
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
                   style={{ color: "var(--text-muted)" }}
@@ -1066,7 +1066,7 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
                   placeholder="Search tasks..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)] w-80 dark:bg-card"
+                  className="pl-10 pr-4 py-2 rounded-lg border border-[var(--border)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)] w-full sm:w-80 dark:bg-card"
                   style={{ color: "var(--text-primary)" }}
                 />
               </div>
@@ -1075,7 +1075,7 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
                 <button
                   id="kanban-new-task-btn"
                   onClick={() => setShowNewTaskModal(true)}
-                  className="px-4 py-2 text-white rounded-lg  text-sm flex items-center gap-2"
+                  className="px-4 py-2 text-white rounded-lg  text-sm flex items-center gap-2 shrink-0 whitespace-nowrap"
                   style={{ background: "var(--primary)" }}
                 >
                   <Plus className="w-4 h-4" />
@@ -1087,13 +1087,17 @@ export default function KanbanTab({ projectId }: KanbanTabProps) {
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto px-6 py-6">
-        <div id="kanban-columns" className="grid grid-cols-5 gap-6">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-6">
+        {/* Below xl the board scrolls sideways with snap points; from xl it is the 5-column grid. */}
+        <div
+          id="kanban-columns"
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 xl:mx-0 xl:px-0 xl:pb-0 xl:grid xl:grid-cols-5 xl:gap-6 xl:overflow-visible"
+        >
           {columns.map((column) => {
             const Icon = column.icon;
             const columnTasks = getTasksByStatus(column.id as Task["status"]);
             return (
-              <div key={column.id} className="flex flex-col h-full">
+              <div key={column.id} className="flex flex-col h-full w-[85vw] max-w-[340px] shrink-0 snap-start xl:w-auto xl:max-w-none xl:shrink">
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--border)]">
                   <div className="flex items-center gap-2">
                     <div

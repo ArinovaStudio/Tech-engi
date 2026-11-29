@@ -284,7 +284,7 @@ export default function ChatArea({ currentUser, selectedContact, isOnline, mutat
       h-14 sm:h-16
       shrink-0 bg-white dark:bg-card border-b border-[var(--border)]
       flex items-center justify-between
-      px-3 sm:px-6
+      pl-14 pr-3 md:pl-6 sm:pr-6
       z-10
     ">
       

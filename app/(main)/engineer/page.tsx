@@ -298,8 +298,8 @@ export default function EngineerDashboardPage() {
           </button>
         </div>
       )}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold  text-[var(--text-primary)]">Dashboards</h1>
+      <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold  text-[var(--text-primary)]">Dashboards</h1>
         <button
           onClick={() => {
             sessionStorage.setItem("force_tour", "true");
@@ -313,8 +313,8 @@ export default function EngineerDashboardPage() {
         </button>
       </div>
 
-      <div className="flex w-full p-1 ">
-        <div className="w-[70%]">
+      <div className="flex flex-col xl:flex-row w-full p-1 gap-6 xl:gap-0">
+        <div className="w-full min-w-0 xl:w-[70%]">
           {/* Stat cards — each with its own period dropdown */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-2">
             <StatCard
@@ -372,7 +372,7 @@ export default function EngineerDashboardPage() {
           </div>
           <div className="p-1">
             <div className="flex flex items-center">
-              <h3 className="mb-4 mt-4 flex items-center gap-3 text-3xl font-semibold">
+              <h3 className="mb-4 mt-4 flex items-center gap-3 text-2xl sm:text-3xl font-semibold">
                 Tickets
               </h3>
               <span className="text-[#898d94] text-xl px-2 rounded">
@@ -402,7 +402,7 @@ export default function EngineerDashboardPage() {
             </div>
           </div>
         </div>
-        <div className=" w-[30%] flex flex-col gap-6 items-center p-1 ml-1">
+        <div className="w-full xl:w-[30%] flex flex-col gap-6 items-center p-1 xl:ml-1">
           <div id="engineer-calendar" className="w-full">
             <ModernCalendar projects={projectsData?.projects} />
           </div>

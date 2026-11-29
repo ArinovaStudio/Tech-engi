@@ -49,9 +49,9 @@ const ClientOverview = ({ data, projectId, onInviteEngineer }: { data: any, proj
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-8 space-y-4">
             {/* Top Cards */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Project Name */}
-              <div id="project-summary-card" className="bg-gradient-to-r from-blue-600/60 to-blue-900 rounded-2xl p-6 text-white relative overflow-hidden flex flex-col justify-end">
+              <div id="project-summary-card" className="bg-gradient-to-r from-blue-600/60 to-blue-900 rounded-2xl p-5 sm:p-6 min-h-[110px] sm:min-h-0 min-w-0 text-white relative overflow-hidden flex flex-col justify-end">
                 <div className="absolute top-4 right-4 w-10 h-10 bg-gray-100/40 rounded-lg flex items-center justify-center">
                   <FileText className="w-5 h-5" />
                 </div>
@@ -62,28 +62,28 @@ const ClientOverview = ({ data, projectId, onInviteEngineer }: { data: any, proj
               </div>
 
               {/* Project Budget */}
-              <div id="project-budget-card" className="bg-gradient-to-r from-purple-600/50 to-purple-900 rounded-2xl p-6 text-white relative overflow-hidden flex flex-col justify-end">
+              <div id="project-budget-card" className="bg-gradient-to-r from-purple-600/50 to-purple-900 rounded-2xl p-5 sm:p-6 min-h-[110px] sm:min-h-0 min-w-0 text-white relative overflow-hidden flex flex-col justify-end">
                 <div className="absolute top-4 right-4 w-10 h-10 bg-gray-100/40 rounded-lg flex items-center justify-center">
                   <DollarSign className="w-5 h-5" />
                 </div>
                 <div className="relative z-10">
-                  <h2 className="text-3xl font-bold mb-1">{currency} {projectBudget.toLocaleString()}</h2>
+                  <h2 className="text-2xl sm:text-3xl font-bold mb-1 break-words">{currency} {projectBudget.toLocaleString()}</h2>
                   <p className="text-purple-100 text-sm">Project Budget</p>
                 </div>
               </div>
             </div>
 
             {/* Bottom Row */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Description */}
-              <div id="project-description" className="p-6 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed line-clamp-5">{projectDescription}</p>
+              <div id="project-description" className="p-4 sm:p-6 min-w-0 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed line-clamp-5 [overflow-wrap:anywhere]">{projectDescription}</p>
               </div>
 
-              <div className="flex flex-col gap-4 col-span-1">
+              <div className="flex flex-col gap-4 col-span-1 min-w-0">
                 <div className="flex gap-4 w-full">
                   {/* Start Date */}
-                  <div id="start-date-card" className="bg-gray-100 dark:bg-gray-800 w-full rounded-2xl p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
+                  <div id="start-date-card" className="bg-gray-100 dark:bg-gray-800 w-full min-w-0 rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
                     <div className="flex flex-col items-start">
                       <span className="text-xs text-gray-600 dark:text-gray-400 mb-1">Start Date</span>
                       <p className="text-lg font-bold text-gray-900 dark:text-white">{startDate}</p>
@@ -91,7 +91,7 @@ const ClientOverview = ({ data, projectId, onInviteEngineer }: { data: any, proj
                   </div>
 
                   {/* Deadline */}
-                  <div id="deadline-card" className="bg-gray-100 dark:bg-gray-800 w-full rounded-2xl p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
+                  <div id="deadline-card" className="bg-gray-100 dark:bg-gray-800 w-full min-w-0 rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
                     <div className="flex flex-col items-start">
                       <span className="text-xs text-gray-600 dark:text-gray-400 mb-1">Deadline</span>
                       <p className="text-lg font-bold text-gray-900 dark:text-white">{deadline}</p>
@@ -101,7 +101,7 @@ const ClientOverview = ({ data, projectId, onInviteEngineer }: { data: any, proj
 
                 <div className="flex gap-4 w-full">
                   {/* Project Engineer */}
-                  <div id="engineer-card" className="bg-gray-100 dark:bg-gray-800 w-full rounded-2xl p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
+                  <div id="engineer-card" className="bg-gray-100 dark:bg-gray-800 w-full min-w-0 rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
                     <div className="flex flex-col items-start gap-1">
                       <div className="flex items-center justify-between w-full">
                         <span className="text-xs text-gray-600 dark:text-gray-400">Project Engineer</span>
@@ -120,7 +120,7 @@ const ClientOverview = ({ data, projectId, onInviteEngineer }: { data: any, proj
                   </div>
 
                   {/* Days Left */}
-                  <div id="days-left-card" className="bg-gray-100 dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
+                  <div id="days-left-card" className="bg-gray-100 dark:bg-gray-800 shrink-0 rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-400/50 dark:border-gray-700">
                     <div className="flex flex-col items-start gap-1">
                       <span className="text-xs text-gray-600 dark:text-gray-400">Days Left</span>
                       <p className="text-lg font-bold text-gray-900 dark:text-white">

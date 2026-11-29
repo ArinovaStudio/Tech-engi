@@ -106,7 +106,7 @@ export default function EngineerPayoutPage() {
   return (
     <DashboardShell>
       <div className="space-y-6 p-1">
-        <h1 className="text-2xl font-semibold " style={{ color: "var(--text-primary)" }}>
+        <h1 className="text-xl sm:text-2xl font-semibold " style={{ color: "var(--text-primary)" }}>
           My Payouts
         </h1>
 
@@ -223,17 +223,17 @@ export default function EngineerPayoutPage() {
               {transactions.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between px-5 py-4 hover:bg-[var(--bg)] transition-colors"
+                  className="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 hover:bg-[var(--bg)] transition-colors"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
                       className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
                       style={{ background: "var(--primary-light)" }}
                     >
                       <CreditCard size={16} style={{ color: "var(--primary)" }} />
                     </div>
-                    <div>
-                      <p className="font-semibold  text-sm" style={{ color: "var(--text-primary)" }}>
+                    <div className="min-w-0">
+                      <p className="font-semibold  text-sm truncate" style={{ color: "var(--text-primary)" }}>
                         {t.project?.title || "Unknown Project"}
                       </p>
                       <p className="text-xs  mt-0.5" style={{ color: "var(--text-muted)" }}>
@@ -244,7 +244,7 @@ export default function EngineerPayoutPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right flex flex-col items-end gap-1.5">
+                  <div className="text-right flex flex-col items-end gap-1.5 shrink-0">
                     <p className="font-bold " style={{ color: "var(--text-primary)" }}>
                       ₹{t.amount.toLocaleString()}
                     </p>

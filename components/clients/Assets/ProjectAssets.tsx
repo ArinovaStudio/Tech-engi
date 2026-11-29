@@ -326,7 +326,7 @@ const ProjectAssets = () => {
 
             {/* Table */}
             <div id="asset-table" className="mt-5 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-                <div className="grid grid-cols-12 gap-4 px-5 py-4 border-b bg-gray-50 dark:bg-gray-800 font-medium text-sm text-gray-600 dark:text-gray-300">
+                <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-4 border-b bg-gray-50 dark:bg-gray-800 font-medium text-sm text-gray-600 dark:text-gray-300">
                     <div className="col-span-4">Resource Title</div>
                     <div className="col-span-2">Type</div>
                     <div className="col-span-3">Project</div>
@@ -336,8 +336,8 @@ const ProjectAssets = () => {
 
                 {filteredResources.length > 0 ? (
                     filteredResources.map((r: any) => (
-                        <div key={r.id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-gray-100 dark:border-gray-800 items-center hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
-                            <div className="col-span-4 min-w-0">
+                        <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-4 md:grid md:grid-cols-12 md:gap-4 md:px-5 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+                            <div className="col-span-4 min-w-0 w-full md:w-auto">
                                 {r.type === "CREDENTIALS" && visibleCredentials[r.id] ? (
                                     <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg px-3 py-2">
                                         <pre className="text-xs whitespace-pre-wrap overflow-hidden truncate font-mono text-yellow-800 dark:text-yellow-200">{r.content}</pre>
@@ -353,9 +353,9 @@ const ProjectAssets = () => {
                                     {r.type}
                                 </span>
                             </div>
-                            <div className="col-span-3 truncate text-sm text-gray-700 dark:text-gray-300" title={r.projectTitle}>{r.projectTitle}</div>
+                            <div className="col-span-3 truncate min-w-0 max-w-full text-sm text-gray-700 dark:text-gray-300" title={r.projectTitle}>{r.projectTitle}</div>
                             <div className="col-span-2 text-sm text-gray-500 dark:text-slate-400">{formatDate(r.createdAt)}</div>
-                            <div className="col-span-1 flex justify-end">
+                            <div className="col-span-1 flex w-full justify-start md:w-auto md:justify-end">
                                 {(r.type === "FILE" || r.type === "IMAGE") && (
                                     <a
                                         href={r.content}
@@ -405,7 +405,7 @@ const ProjectAssets = () => {
             {/* Modal */}
             {showModal && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl p-6 max-h-[90vh] overflow-y-auto dark:bg-card">
+                    <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl p-6 max-h-[90dvh] overflow-y-auto dark:bg-card">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-xl font-bold">Create Project Resource</h2>
                             <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full hover:bg-gray-100">✕</button>

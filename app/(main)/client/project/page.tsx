@@ -125,13 +125,13 @@ export default function ClientProjectsPage() {
         </div>
 
         {/* 2. Stats Boxes (Middle) */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           {[
             { label: "Total", value: stats.total, icon: <Users size={16} />, color: "text-[var(--text-primary)]" },
             { label: "Active", value: stats.active, icon: <Clock size={16} />, color: "text-green-600" },
             { label: "Completed", value: stats.completed, icon: <CheckCircle size={16} />, color: "text-blue-600" },
           ].map((s) => (
-            <div key={s.label} className="bg-white border border-[var(--border)] rounded-xl p-4 flex items-center gap-3 shadow-sm dark:bg-card">
+            <div key={s.label} className="bg-white border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 shadow-sm dark:bg-card min-w-0">
               <div className={`${s.color}`}>{s.icon}</div>
               <div>
                 <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>

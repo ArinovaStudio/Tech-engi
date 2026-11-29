@@ -162,16 +162,16 @@ export default function EngineerDetailsModal({ isOpen, onClose, profile, onUpdat
 
   return (
     <EngineerModal isOpen={isOpen} onClose={onClose} className="max-w-[750px]">
-      <div className="p-8">
-        <h4 className="text-2xl font-bold font-inter text-[var(--text-primary)] mb-2">Professional Details</h4>
+      <div className="p-5 sm:p-8">
+        <h4 className="text-xl sm:text-2xl font-bold font-inter text-[var(--text-primary)] mb-2 pr-10">Professional Details</h4>
         <p className="text-sm text-[var(--text-muted)] font-inter mb-6">Complete your profile to get approved for projects.</p>
 
         <form onSubmit={handleSave} className="grid grid-cols-2 gap-6">
 
-          <div className="w-[200%]">
-            <div className="grid grid-cols-2 gap-6 w-full mt-3">
+          <div className="col-span-2 sm:col-span-1 w-full sm:w-[200%]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full mt-3">
               {/* Basics */}
-              <div className="col-span-2 md:col-span-3 space-y-4">
+              <div className="sm:col-span-2 md:col-span-3 space-y-4">
                 <div>
                   <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1.5">Qualification *</label>
                   <select value={qualification} onChange={e => setQualification(e.target.value)} className="w-full border border-[var(--border)] rounded-lg p-3 outline-none focus:border-[var(--primary)] bg-gray-50/50">
@@ -207,7 +207,7 @@ export default function EngineerDetailsModal({ isOpen, onClose, profile, onUpdat
               </div>
 
               {/* ID File Preview */}
-              <div className="col-span-2 md:col-span-1">
+              <div className="sm:col-span-2 md:col-span-1">
                 <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1.5">ID Document *</label>
                 <label className="flex items-center gap-2 border border-dashed border-[var(--border)] rounded-lg p-3 bg-gray-50/50 hover:border-[var(--primary)] cursor-pointer text-sm w-full truncate transition-colors mb-2">
                   <Upload size={16} className="shrink-0 text-[var(--primary)]" />
@@ -225,7 +225,7 @@ export default function EngineerDetailsModal({ isOpen, onClose, profile, onUpdat
             </div>
 
             {/* Detailss */}
-            <div className="grid grid-cols-2 gap-6 w-full mt-3" >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full mt-3" >
               {/* ID Number */}
               <div>
                 <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1.5">ID Number *</label>
@@ -389,7 +389,7 @@ export default function EngineerDetailsModal({ isOpen, onClose, profile, onUpdat
             )}
           </div>
 
-          <div className="col-span-2 flex justify-end gap-3 pt-6 border-t border-[var(--border)] mt-2">
+          <div className="col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-6 border-t border-[var(--border)] mt-2">
             <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-gray-50 transition-colors text-[var(--text-primary)]">Cancel</button>
             <button type="submit" disabled={isSaving} className="px-5 py-2.5 rounded-lg bg-[var(--primary)] text-white font-semibold disabled:opacity-50 transition-opacity">
               {isSaving ? "Saving..." : "Save Details"}

@@ -30,8 +30,8 @@ function PayoutRow({
   const isClient = payout.user?.role === "CLIENT";
 
   return (
-    <div className={`flex items-center justify-between border ${borderColor} rounded-xl p-4 mb-3 bg-white dark:bg-card`}>
-      <div className="space-y-2">
+    <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border ${borderColor} rounded-xl p-4 mb-3 bg-white dark:bg-card`}>
+      <div className="space-y-2 min-w-0">
         <div className="flex items-center gap-3">
           <p className=" text-sm">
             <span className="font-semibold text-[13px]" style={{ color: "var(--text-primary)" }}>
@@ -71,13 +71,13 @@ function PayoutRow({
           <span className="font-semibold text-[13px]" style={{ color: "var(--text-primary)" }}>
             Payment ID:
           </span>{" "}
-          <span className="font-mono text-xs px-2 py-1 rounded-md ml-1" style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
+          <span className="font-mono text-xs px-2 py-1 rounded-md ml-1 break-all" style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
             {payout.razorpayPaymentId || payout.payuPaymentId || "Id Not Found!"}
           </span>
         </p>
       </div>
 
-      <div className="flex flex-col gap-2 min-w-[100px] items-end">
+      <div className="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[100px] items-stretch sm:items-end">
         {!isClient && (
           <button
             onClick={() => onView(payout?.proof || "/two-guys.png")}
@@ -148,7 +148,7 @@ export default function PayoutHistory({
 
   return (
     <>
-      <div className="rounded-xl flex-1 border border-[var(--border)] bg-white p-5 h-full dark:bg-card">
+      <div className="rounded-xl flex-1 min-w-0 border border-[var(--border)] bg-white p-3 sm:p-5 h-full dark:bg-card">
         <h3 className="text-lg font-semibold  mb-4" style={{ color: "var(--text-primary)" }}>
           Payout History
         </h3>

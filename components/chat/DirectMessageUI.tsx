@@ -85,12 +85,13 @@ export default function DirectMessageUI() {
   const loadError = error && contacts.length === 0 ? chatErrorMessage(error) : null;
 
   return (
-    <div className="flex h-[90vh] w-full bg-white dark:bg-background overflow-hidden relative">
+    <div className="flex h-[calc(100dvh-5.75rem)] sm:h-[calc(100dvh-6.25rem)] md:h-[90vh] w-full bg-white dark:bg-background overflow-hidden relative">
 
       {/* ✅ MOBILE TOP BAR */}
-      <div className="md:hidden absolute top-2 left-2 z-30">
+      <div className="md:hidden absolute top-[11px] sm:top-[15px] left-2 z-30">
         <button
           onClick={() => setSidebarOpen(true)}
+          aria-label="Open contacts"
           className="p-2 bg-white dark:bg-card dark:text-slate-200 shadow rounded"
         >
           <Menu size={18} />
@@ -122,7 +123,7 @@ export default function DirectMessageUI() {
       />
 
       {/* CHAT AREA */}
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         <ChatArea
           currentUser={currentUser}
           selectedContact={selectedContact}

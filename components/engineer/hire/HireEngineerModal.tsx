@@ -68,7 +68,7 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div
-        className="bg-white rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl dark:bg-card"
+        className="bg-white rounded-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-xl dark:bg-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6">

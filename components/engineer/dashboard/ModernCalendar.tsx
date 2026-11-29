@@ -142,7 +142,7 @@ export default function ModernCalendar({
   }, [projects, currentDate]);
 
   return (
-    <div className="w-[450px] h-105 rounded-[28px] bg-white dark:bg-card p-5 shadow-sm">
+    <div className="w-full max-w-[450px] h-105 rounded-[28px] bg-white dark:bg-card p-5 shadow-sm">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <button

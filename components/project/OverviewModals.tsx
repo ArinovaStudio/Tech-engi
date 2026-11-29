@@ -815,7 +815,7 @@ export const EditModal = ({ showModel, projectData, userRole }: { showModel: (v:
                 </label>
 
                 {/* Add New Guideline */}
-                <div className="grid grid-cols-[180px_1fr_auto] gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr_auto] gap-2">
                   <input
                     type="text"
                     placeholder="Property (e.g. borderRadius)"

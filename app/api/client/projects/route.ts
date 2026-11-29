@@ -24,8 +24,9 @@ export async function GET(req: NextRequest) {
 
     const clientId = user.clientProfile.id;
 
-    // BUG FIX #1: Initialize whereClause properly
-    const whereClause: any = { clientId };
+    // Projects whose advance payment is still pending are only shown on the
+    // dashboard (where the client can pay). They never appear in this list.
+    const whereClause: any = { clientId, advancePaid: true };
 
     // BUG FIX #2: Handle status filter correctly - check valid statuses
     if (status !== "ALL") {
@@ -67,14 +68,15 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
       }),
       prisma.project.count({ where: whereClause }),
-      prisma.project.count({ where: { clientId } }),
+      prisma.project.count({ where: { clientId, advancePaid: true } }),
       prisma.project.count({
         where: {
           clientId,
+          advancePaid: true,
           status: { in: ["IN_PROGRESS", "IN_REVIEW", "SEARCHING"] },
         },
       }),
-      prisma.project.count({ where: { clientId, status: "COMPLETED" } }),
+      prisma.project.count({ where: { clientId, advancePaid: true, status: "COMPLETED" } }),
     ]);
 
     // BUG FIX #5: Format response with proper data structure

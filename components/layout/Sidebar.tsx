@@ -6,7 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, CreditCard, Users, MessageSquare, LogOut, ChevronLeft, ChevronRight,
   User, UserKeyIcon, FolderKanban, Presentation, Lightbulb, FileUp, Handshake, Bug, Paperclip, Send,
-  Headset, Tag, Link2
+  Headset, Tag, Link2, X
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { dashboardTourSteps } from "@/config/dashboardTourSteps";
@@ -74,6 +74,7 @@ function getSidebarDescription(label: string): string {
 }
 
 const NavLink = ({ item, collapsed }: { item: NavItem; collapsed: boolean }) => {
+  // `collapsed` only applies from md up; the mobile drawer always shows labels.
   const pathname = usePathname();
   const isActive = pathname === item.href;
 
@@ -90,15 +91,15 @@ const NavLink = ({ item, collapsed }: { item: NavItem; collapsed: boolean }) => 
       <span className={`shrink-0 transition-colors ${isActive ? "text-white" : "text-gray-400 dark:text-slate-500 group-hover:text-[#FFAE58]"}`}>
         {item.icon}
       </span>
-      {!collapsed && <span className="flex-1 text-left">{item.label}</span>}
-      {!collapsed && item.badge && (
-        <span className={`text-xs px-2 py-0.5 font-bold rounded-full
+      <span className={`flex-1 text-left ${collapsed ? "md:hidden" : ""}`}>{item.label}</span>
+      {item.badge && (
+        <span className={`text-xs px-2 py-0.5 font-bold rounded-full ${collapsed ? "md:hidden" : ""}
           ${typeof item.badge === "number" ? "bg-white dark:bg-slate-800 text-[#FFAE58]" : "bg-black dark:bg-white text-white dark:text-black"}`}>
           {item.badge}
         </span>
       )}
       {collapsed && (
-        <span className="absolute left-full ml-3 px-2 py-1 bg-gray-800 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 whitespace-nowrap z-50 pointer-events-none shadow-lg">
+        <span className="hidden md:block absolute left-full ml-3 px-2 py-1 bg-gray-800 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 whitespace-nowrap z-50 pointer-events-none shadow-lg">
           {item.label}
         </span>
       )}
@@ -106,7 +107,13 @@ const NavLink = ({ item, collapsed }: { item: NavItem; collapsed: boolean }) => 
   );
 };
 
-export default function Sidebar() {
+export default function Sidebar({
+  mobileOpen = false,
+  onMobileOpenChange,
+}: {
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
+} = {}) {
   const [collapsed, setCollapsed] = useState(false);
   const { isAdmin, isEngineer, isClient, user } = useAuth();
   const router = useRouter();
@@ -226,6 +233,12 @@ export default function Sidebar() {
       };
     });
 
+    // On phones the nav is inside a closed off-canvas drawer, so spotlighting
+    // it would highlight an off-screen element. Run the dashboard steps only.
+    const isPhone =
+      typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+    if (isPhone) return dashboardStepsWithHandoff;
+
     const sidebarSteps = nav.map((item) => ({
       element: `#nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`,
       popover: {
@@ -337,27 +350,41 @@ export default function Sidebar() {
 
   return (
     <aside
-      style={{ width: collapsed ? 80 : 250 }}
-      className="h-screen flex flex-col bg-sidebar border-r border-[var(--sidebar-border)] transition-all duration-300 shrink-0 relative"
+      style={{ ["--sidebar-w" as string]: collapsed ? "80px" : "250px" }}
+      className={`
+        fixed inset-y-0 left-0 z-50 h-dvh w-[280px] max-w-[85vw]
+        flex flex-col bg-sidebar border-r border-[var(--sidebar-border)]
+        transition-all duration-300 shrink-0
+        ${mobileOpen ? "translate-x-0 visible shadow-2xl" : "-translate-x-full invisible"}
+        md:relative md:inset-auto md:z-auto md:h-screen md:w-[var(--sidebar-w)] md:max-w-none
+        md:translate-x-0 md:visible md:shadow-none
+      `}
     >
-      <div className="flex items-center justify-center h-20 border-b border-[var(--sidebar-border)] bg-sidebar">
-        {!collapsed && (
-          <span className="font-bold text-xl text-[var(--text-primary)] tracking-tight">
-            <Image
-              src="/logo-transparent.png"
-              alt="logo"
-              width={300}
-              height={300}
-              priority
-            />
-          </span>
-        )}
-        {collapsed && <span className="font-bold text-xl text-[var(--text-primary)] tracking-tight">TE</span>}
+      <div className="relative flex items-center justify-center h-20 border-b border-[var(--sidebar-border)] bg-sidebar">
+        <span className={`font-bold text-xl text-[var(--text-primary)] tracking-tight ${collapsed ? "md:hidden" : ""}`}>
+          <Image
+            src="/logo-transparent.png"
+            alt="logo"
+            width={300}
+            height={300}
+            priority
+          />
+        </span>
+        <span className={`hidden font-bold text-xl text-[var(--text-primary)] tracking-tight ${collapsed ? "md:block" : ""}`}>TE</span>
+
+        {/* Mobile-only close button */}
+        <button
+          onClick={() => onMobileOpenChange?.(false)}
+          aria-label="Close menu"
+          className="md:hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-gray-500 dark:text-slate-300 hover:bg-[#fff4e6] dark:hover:bg-[#2c1e11] hover:text-[#FFAE58]"
+        >
+          <X size={20} />
+        </button>
       </div>
 
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-7 w-6 h-6 bg-sidebar border border-[var(--sidebar-border)] rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all z-10 text-gray-400 dark:text-slate-350 hover:text-[#FFAE58]"
+        className="hidden md:flex absolute -right-3 top-7 w-6 h-6 bg-sidebar border border-[var(--sidebar-border)] rounded-full items-center justify-center shadow-sm hover:shadow-md transition-all z-10 text-gray-400 dark:text-slate-350 hover:text-[#FFAE58]"
       >
         {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
       </button>
@@ -369,10 +396,10 @@ export default function Sidebar() {
       <div className="border-t border-[var(--sidebar-border)] p-4 bg-sidebar">
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className={`w-full flex items-center font-semibold gap-3 px-4 py-3 rounded-xl text-[15px] text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all ${collapsed ? "justify-center px-0" : ""}`}
+          className={`w-full flex items-center font-semibold gap-3 px-4 py-3 rounded-xl text-[15px] text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all ${collapsed ? "md:justify-center md:px-0" : ""}`}
         >
           <LogOut size={20} className="shrink-0" />
-          {!collapsed && <span>Logout</span>}
+          <span className={collapsed ? "md:hidden" : ""}>Logout</span>
         </button>
       </div>
     </aside>

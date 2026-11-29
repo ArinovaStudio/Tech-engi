@@ -23,8 +23,8 @@ const BudgetAndDocs = ({ data, tasks, projects, }: { data: any; tasks: any[]; pr
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 h-full gap-6 mt-10">
-      {/* Left Cards */}
-      <div className=" h-full gap-4">
+      {/* Left Cards (currently empty) */}
+      <div className="hidden lg:block h-full gap-4">
         {/* Scope of Work */}
         {/* <div className="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-5 flex justify-between items-center flex-1">
           <div className="flex items-center gap-3">
@@ -183,8 +183,8 @@ const BudgetAndDocs = ({ data, tasks, projects, }: { data: any; tasks: any[]; pr
       </div>
 
       {/* Right — Budget Overview */}
-      <div id="budget-overview" className="col-span-2 bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 flex items-center justify-between">
-        <div className="space-y-5 w-1/2">
+      <div id="budget-overview" className="lg:col-span-2 min-w-0 bg-white dark:bg-gray-800 rounded-2xl p-5 sm:p-8 border border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <div className="space-y-5 w-full sm:w-1/2">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Budget Overview</h2>
           <div className="space-y-3">
             <div className="bg-purple-600 text-white p-4 rounded-xl flex items-center justify-between">
@@ -221,7 +221,7 @@ const BudgetAndDocs = ({ data, tasks, projects, }: { data: any; tasks: any[]; pr
         </div>
 
         {/* Donut Chart */}
-        <div className="w-1/2 flex items-center justify-center">
+        <div className="w-full sm:w-1/2 flex items-center justify-center">
           <div className="relative w-48 h-48">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
               <circle cx="100" cy="100" r="80" fill="none" stroke="#e5e7eb" strokeWidth="20" className="dark:stroke-gray-600" />

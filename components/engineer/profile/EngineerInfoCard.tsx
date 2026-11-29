@@ -31,7 +31,7 @@ export default function EngineerInfoCard({ user, onUpdate }: { user: any, onUpda
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] font-semibold mb-1 uppercase tracking-wider">Engineer ID</p>
-            <p className="font-mono text-sm font-semibold text-[var(--text-secondary)]">{user.id}</p>
+            <p className="font-mono text-sm font-semibold text-[var(--text-secondary)] break-all">{user.id}</p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] font-semibold mb-1 uppercase tracking-wider">Phone</p>

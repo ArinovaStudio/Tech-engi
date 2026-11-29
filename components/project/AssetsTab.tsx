@@ -608,7 +608,7 @@ export default function AssetsTab({ projectId }: { projectId: string }) {
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-800 dark:bg-card">
 
           {/* HEADER */}
-          <div data-tour="assets-table-header" className="grid grid-cols-12 gap-4 px-5 py-4 border-b bg-gray-50 font-semibold text-sm text-gray-600 dark:bg-background dark:text-slate-400">
+          <div data-tour="assets-table-header" className="hidden md:grid grid-cols-12 gap-4 px-5 py-4 border-b bg-gray-50 font-semibold text-sm text-gray-600 dark:bg-background dark:text-slate-400">
             <div className="col-span-4">Resource</div>
             <div className="col-span-2">Type</div>
             <div className="col-span-2">Added By</div>
@@ -621,13 +621,13 @@ export default function AssetsTab({ projectId }: { projectId: string }) {
             <div
               key={resource.id}
               data-tour={index === 0 ? "assets-row-0" : undefined}
-              className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-gray-100 items-center hover:bg-gray-50 dark:hover:bg-[var(--accent)] transition dark:border-slate-800"
+              className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-4 md:grid md:grid-cols-12 md:gap-4 md:px-5 border-b border-gray-100 hover:bg-gray-50 dark:hover:bg-[var(--accent)] transition dark:border-slate-800"
             >
 
               {/* RESOURCE */}
-              <div className="col-span-4 flex items-center gap-3 min-w-0">
+              <div className="col-span-4 flex items-center gap-3 min-w-0 w-full md:w-auto">
 
-                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center dark:bg-slate-800">
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center dark:bg-slate-800">
                   {resource.type === "IMAGE" ? (
                     <ImageIcon size={18} />
                   ) : resource.type === "FILE" ? (
@@ -685,8 +685,8 @@ export default function AssetsTab({ projectId }: { projectId: string }) {
               </div>
 
               {/* USER */}
-              <div className="col-span-2 flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--border)]">
+              <div className="col-span-2 flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 shrink-0 rounded-full overflow-hidden border border-[var(--border)]">
                   {resource.addedBy?.image ? (
                     <Image
                       src={resource.addedBy.image}
@@ -712,7 +712,7 @@ export default function AssetsTab({ projectId }: { projectId: string }) {
               </div>
 
               {/* ACTIONS */}
-              <div className="col-span-2 flex justify-end gap-2">
+              <div className="col-span-2 flex w-full justify-start gap-2 md:w-auto md:justify-end">
 
                 {/* FILE / IMAGE */}
                 {(resource.type === "FILE" ||

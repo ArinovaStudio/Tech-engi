@@ -32,6 +32,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ proj
       return NextResponse.json({ success: false, message: "You are not a participant in this project" }, { status: 403 });
     }
 
+    // Advance-payment gate — a client cannot open a project until the advance is paid.
+    if (isClient && !project.advancePaid) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "ADVANCE_PAYMENT_PENDING",
+          message: "Advance payment is pending for this project. Please complete the payment to open it.",
+        },
+        { status: 403 }
+      );
+    }
+
     // Agreement gate — only applies to engineers
     if (isEngineer) {
       const agreement = await prisma.projectAgreement.findUnique({

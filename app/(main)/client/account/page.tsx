@@ -290,7 +290,7 @@ export default function ClientAccountPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Transaction History */}
-        <div id="payment-history-section" className="col-span-1 lg:col-span-2 bg-white rounded-xl border border-[var(--border)] h-[600px] flex flex-col dark:bg-card">
+        <div id="payment-history-section" className="col-span-1 lg:col-span-2 bg-white rounded-xl border border-[var(--border)] h-[520px] sm:h-[600px] flex flex-col dark:bg-card">
           <div className="p-5 border-b border-[var(--border)]">
             <h2 className="text-lg font-bold " style={{ color: "var(--text-primary)" }}>Payment History</h2>
             <p className="text-sm  mt-0.5" style={{ color: "var(--text-muted)" }}>All your transactions</p>
@@ -304,13 +304,13 @@ export default function ClientAccountPage() {
           ) : (
             <div className="flex-1 overflow-y-auto divide-y divide-[var(--border)]">
               {transactions.map((t) => (
-                <div key={t.id} className="flex items-center justify-between px-5 py-4 hover:bg-[var(--bg)] transition-colors">
-                  <div className="flex items-center gap-3">
+                <div key={t.id} className="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 hover:bg-[var(--bg)] transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--primary-light)" }}>
                       <CreditCard size={16} style={{ color: "var(--primary)" }} />
                     </div>
-                    <div>
-                      <p className="font-semibold  text-sm" style={{ color: "var(--text-primary)" }}>
+                    <div className="min-w-0">
+                      <p className="font-semibold  text-sm truncate" style={{ color: "var(--text-primary)" }}>
                         {t.project?.title || "—"}
                       </p>
                       <p className="text-xs  mt-0.5" style={{ color: "var(--text-muted)" }}>
@@ -321,7 +321,7 @@ export default function ClientAccountPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right flex flex-col items-end gap-1.5">
+                  <div className="text-right flex flex-col items-end gap-1.5 shrink-0">
                     <p className="font-bold " style={{ color: "var(--text-primary)" }}>
                       ₹{t.amount.toLocaleString()}
                     </p>
@@ -336,7 +336,7 @@ export default function ClientAccountPage() {
         </div>
 
         {/* New Activity */}
-        <div id="new-activity-section" className="col-span-1 lg:col-span-1 bg-white rounded-xl border border-[var(--border)] h-[600px] flex flex-col dark:bg-card">
+        <div id="new-activity-section" className="col-span-1 lg:col-span-1 bg-white rounded-xl border border-[var(--border)] h-[520px] sm:h-[600px] flex flex-col dark:bg-card">
           <div className="p-5 border-b border-[var(--border)] flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold " style={{ color: "var(--text-primary)" }}>New Activity</h2>

@@ -27,8 +27,9 @@ function TabBar({
   onInvite?: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between border-b border-[var(--border)] bg-white overflow-x-auto dark:bg-card px-2">
-      <div className="flex items-center gap-1 shrink-0">
+    <div className="flex items-center border-b border-[var(--border)] bg-white dark:bg-card px-2">
+      {/* Tabs scroll on their own so the invite button stays visible on phones */}
+      <div className="flex flex-1 min-w-0 items-center gap-1 overflow-x-auto">
         <Link href="/client/project" className="p-3 hover:bg-[var(--primary-light)] transition-colors shrink-0">
           <ArrowLeft size={18} className="text-[var(--text-muted)]" />
         </Link>
@@ -50,9 +51,10 @@ function TabBar({
       {onInvite && (
         <button
           onClick={onInvite}
-          className="my-2 ml-4 mr-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer shadow-sm"
+          aria-label="Invite Engineer"
+          className="my-2 ml-2 sm:ml-4 mr-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer shadow-sm"
         >
-          <UserPlus size={14} /> Invite Engineer
+          <UserPlus size={14} /> <span className="hidden sm:inline">Invite Engineer</span>
         </button>
       )}
     </div>
@@ -76,6 +78,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
   const [activeTab, setActiveTab] = useState("");
   const [showInviteModal, setShowInviteModal] = useState(false);
 
@@ -89,6 +92,7 @@ export default function ProjectDetailPage() {
       .then((data) => {
         if (!data.success) {
           setError(data.message || "Failed to load project");
+          setErrorCode(data.code || "");
           return;
         }
         setProject(data.project);
@@ -109,10 +113,21 @@ export default function ProjectDetailPage() {
 
   if (error || !project) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-3">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 px-4 text-center">
         <p className="text-sm  text-red-500">{error || "Project not found"}</p>
-        <Link href="/dashboard/project" className="text-xs  text-[var(--primary)] underline">
-          ← Back to projects
+        {errorCode === "ADVANCE_PAYMENT_PENDING" && (
+          <Link
+            href="/client/account"
+            className="px-4 py-2 text-sm font-semibold rounded-md bg-red-600 hover:bg-red-700 text-white"
+          >
+            Go to Payment
+          </Link>
+        )}
+        <Link
+          href={errorCode === "ADVANCE_PAYMENT_PENDING" ? "/client" : "/client/project"}
+          className="text-xs  text-[var(--primary)] underline"
+        >
+          {errorCode === "ADVANCE_PAYMENT_PENDING" ? "← Back to dashboard" : "← Back to projects"}
         </Link>
       </div>
     );

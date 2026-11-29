@@ -22,15 +22,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ta
       include: { project: { include: { engineer: true, client: true } } }
     });
 
-    if (!existingTask){
-        return NextResponse.json({ success: false, message: "Task not found" }, { status: 404 });
+    if (!existingTask) {
+      return NextResponse.json({ success: false, message: "Task not found" }, { status: 404 });
     }
 
     const project = existingTask.project;
 
-    const isParticipant = user.role === "ADMIN" || 
-    (user.role === "CLIENT" && project.client?.userId === user.id) ||
-    (user.role === "ENGINEER" && project.engineer?.userId === user.id);
+    const isParticipant = user.role === "ADMIN" ||
+      (user.role === "ENGINEER" && project.engineer?.userId === user.id);
 
     if (!isParticipant) {
       return NextResponse.json({ success: false, message: "You don't have permission to update this task" }, { status: 403 });

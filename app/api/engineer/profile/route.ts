@@ -253,6 +253,7 @@ export async function PUT(req: NextRequest) {
 
     const name = formData.get("name") as string | null;
     const phone = formData.get("phone") as string | null;
+    const whatsapp = formData.get("whatsapp") as string | null;
     const bio = formData.get("bio") as string | null;
     const profileImage = formData.get("profileImage") as File | null;
 
@@ -267,6 +268,7 @@ export async function PUT(req: NextRequest) {
       data: {
         name: name || user.name,
         phone: phone || user.phone,
+        whatsapp: whatsapp || user.whatsapp,
         bio: bio || user.bio,
         image: imageUrl
       }

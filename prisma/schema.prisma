@@ -20,6 +20,8 @@ model User {
   isSuspended          Boolean                      @default(false)
   bio                  String?
   phone                String?
+  whatsapp             String?
+  onboardingEmails     OnboardingEmail[]
   accounts             Account[]
   clientProfile        ClientProfile?
   conversationsAsUser1 Conversation[]               @relation("User1Conversations")
@@ -695,4 +697,39 @@ model AffiliateWithdrawal {
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+
+enum OnboardingEmailType {
+  WELCOME
+  COMPLETE_DETAILS
+  POST_PROJECT
+  COMPLETE_PROFILE
+}
+
+enum OnboardingEmailStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  CANCELLED
+}
+model OnboardingEmail {
+  id          String                @id @default(uuid())
+  userId      String
+  type        OnboardingEmailType
+  status      OnboardingEmailStatus @default(PENDING)
+  sendAt      DateTime
+  attempts    Int                   @default(0) 
+  sentCount   Int                   @default(0)
+  lastError   String?
+  lastSentAt  DateTime?
+  lockedAt    DateTime?
+  cancelReason String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@index([status, sendAt])
 }

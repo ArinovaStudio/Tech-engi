@@ -7,6 +7,7 @@ import registerDirectChatHandlers from "./socket/directChatHandler";
 import registerProjectChatHandlers from "./socket/projectChatHandler";
 import registerBoardHandlers from "./socket/boardHandler";
 import { startInvitationExpiryJob } from "./lib/invitationExpiry";
+import { startOnboardingMailJob } from "./lib/onboardingMail";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -19,6 +20,7 @@ const onlineUsers = new Map<string, Set<string>>();
 
 app.prepare().then(() => {
   startInvitationExpiryJob();
+  startOnboardingMailJob();
   const httpServer = createServer((req, res) => {
     const parsedUrl = parse(req.url!, true);
     handle(req, res, parsedUrl);

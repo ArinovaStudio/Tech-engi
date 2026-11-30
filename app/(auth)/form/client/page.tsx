@@ -12,6 +12,8 @@ export default function ClientFormPage() {
   const { status } = useSession();
   const { theme, toggleTheme } = useTheme();
 
+  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [totalProjects, setTotalProjects] = useState("");
   const [totalBudget, setTotalBudget] = useState("");
   const [expertise, setExpertise] = useState<string[]>([]);
@@ -46,12 +48,19 @@ export default function ClientFormPage() {
       return;
     }
 
+    if (!phone.trim() || !whatsapp.trim()) {
+      setError("Contact number and WhatsApp number are required.");
+      return;
+    }
+
     setIsLoading(true);
     try {
       const res = await fetch("/api/client/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          phone: phone.trim(),
+          whatsapp: whatsapp.trim(),
           totalProjects: parseInt(totalProjects, 10) || 0,
           totalBudget: parseFloat(totalBudget) || 0,
           expertise,
@@ -194,6 +203,38 @@ export default function ClientFormPage() {
           )}
 
           <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="clPhone" className="font-mono text-[11px] font-semibold tracking-[0.1em] text-slate-500 dark:text-slate-400 uppercase">
+                  Contact Number *
+                </label>
+              </div>
+              <input
+                id="clPhone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 XXXXX XXXXX"
+                className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 transition-all placeholder:text-slate-400 focus:outline-none hover:border-slate-300 focus:border-[#f0b31e] focus:ring-4 focus:ring-[#f0b31e]/15 dark:border-slate-800 dark:bg-slate-900/80 dark:text-white dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-[#f0b31e]"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="clWhatsapp" className="font-mono text-[11px] font-semibold tracking-[0.1em] text-slate-500 dark:text-slate-400 uppercase">
+                  WhatsApp Number *
+                </label>
+              </div>
+              <input
+                id="clWhatsapp"
+                type="tel"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                placeholder="+91 XXXXX XXXXX"
+                className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 transition-all placeholder:text-slate-400 focus:outline-none hover:border-slate-300 focus:border-[#f0b31e] focus:ring-4 focus:ring-[#f0b31e]/15 dark:border-slate-800 dark:bg-slate-900/80 dark:text-white dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-[#f0b31e]"
+              />
+            </div>
+
             {/* Total Projects Field */}
             <div>
               <div className="flex items-center justify-between mb-2">

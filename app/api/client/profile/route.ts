@@ -41,6 +41,7 @@ export async function GET() {
         id: userData.id, 
         name: userData.name, 
         phone: userData.phone,
+        whatsapp: userData.whatsapp,
         image: userData.image, 
         bio: userData.bio, 
         email: userData.email
@@ -56,6 +57,7 @@ export async function GET() {
 const clientProfileSchema = z.object({
   name: z.string().optional(),
   phone: z.string().optional(),
+  whatsapp: z.string().optional(),
   bio: z.string().optional(),
   totalProjects: z.number().int().min(0).optional(),
   totalBudget: z.number().min(0).optional(),
@@ -74,6 +76,7 @@ export async function POST(req: NextRequest) {
       const formData = await req.formData();
       data.name = formData.get("name") as string || undefined;
       data.phone = formData.get("phone") as string || undefined;
+      data.whatsapp = formData.get("whatsapp") as string || undefined;
       data.bio = formData.get("bio") as string || undefined;
       
       const profileImage = formData.get("profileImage") as File | null;
@@ -95,6 +98,7 @@ export async function POST(req: NextRequest) {
       data: {
         name: data.name ?? user.name,
         phone: data.phone ?? user.phone,
+        whatsapp: data.whatsapp ?? user.whatsapp,
         bio: data.bio ?? user.bio,
         image: data.image ?? user.image
       }

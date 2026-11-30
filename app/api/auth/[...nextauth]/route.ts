@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { AUTH_ERROR } from "@/lib/auth-errors";
+import { enqueueOnboardingEmails } from "@/lib/onboardingMail";
 
 /** Returns an error code when the selected login side does not match the account's role. */
 function loginRoleMismatch(accountRole: string, selected?: string | null) {
@@ -106,7 +107,7 @@ export const authOptions: NextAuthOptions = {
 
           const finalRole = intendedRole === "ENGINEER" ? "ENGINEER" : "CLIENT";
 
-          await prisma.user.create({
+          const createdUser = await prisma.user.create({
             data: {
               email: user.email,
               name: user.name,
@@ -115,6 +116,7 @@ export const authOptions: NextAuthOptions = {
               emailVerified: new Date(),
             }
           });
+          await enqueueOnboardingEmails(createdUser.id, finalRole);
         }
       }
       return true;

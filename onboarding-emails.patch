@@ -1,0 +1,679 @@
+From 0bbc1326e058b1a673275ec9ee8605b13a029d82 Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Mon, 30 Nov 2026 15:18:06 +0000
+Subject: [PATCH] feat: scheduled onboarding email queue (welcome, details,
+ post project, complete profile) with retries and delivery log
+
+---
+ app/(auth)/form/client/page.tsx               |  41 ++++
+ app/api/auth/[...nextauth]/route.ts           |   4 +-
+ app/api/auth/register/route.ts                |   5 +-
+ app/api/client/profile/route.ts               |   4 +
+ app/api/engineer/profile/route.ts             |   2 +
+ .../profile/modals/EditProfileModal.tsx       |  11 +-
+ lib/email.ts                                  |  12 +
+ lib/onboardingMail.ts                         | 209 ++++++++++++++++++
+ lib/templates.ts                              |  52 ++++-
+ .../migration.sql                             |  36 +++
+ prisma/schema.prisma                          |  41 ++++
+ server.ts                                     |   2 +
+ 12 files changed, 414 insertions(+), 5 deletions(-)
+ create mode 100644 lib/onboardingMail.ts
+ create mode 100644 prisma/migrations/20261130000000_onboarding_emails/migration.sql
+
+diff --git a/app/(auth)/form/client/page.tsx b/app/(auth)/form/client/page.tsx
+index 819a1e1..afe8609 100644
+--- a/app/(auth)/form/client/page.tsx
++++ b/app/(auth)/form/client/page.tsx
+@@ -12,6 +12,8 @@ export default function ClientFormPage() {
+   const { status } = useSession();
+   const { theme, toggleTheme } = useTheme();
+ 
++  const [phone, setPhone] = useState("");
++  const [whatsapp, setWhatsapp] = useState("");
+   const [totalProjects, setTotalProjects] = useState("");
+   const [totalBudget, setTotalBudget] = useState("");
+   const [expertise, setExpertise] = useState<string[]>([]);
+@@ -46,12 +48,19 @@ export default function ClientFormPage() {
+       return;
+     }
+ 
++    if (!phone.trim() || !whatsapp.trim()) {
++      setError("Contact number and WhatsApp number are required.");
++      return;
++    }
++
+     setIsLoading(true);
+     try {
+       const res = await fetch("/api/client/profile", {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+         body: JSON.stringify({
++          phone: phone.trim(),
++          whatsapp: whatsapp.trim(),
+           totalProjects: parseInt(totalProjects, 10) || 0,
+           totalBudget: parseFloat(totalBudget) || 0,
+           expertise,
+@@ -194,6 +203,38 @@ export default function ClientFormPage() {
+           )}
+ 
+           <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
++            <div>
++              <div className="flex items-center justify-between mb-2">
++                <label htmlFor="clPhone" className="font-mono text-[11px] font-semibold tracking-[0.1em] text-slate-500 dark:text-slate-400 uppercase">
++                  Contact Number *
++                </label>
++              </div>
++              <input
++                id="clPhone"
++                type="tel"
++                value={phone}
++                onChange={(e) => setPhone(e.target.value)}
++                placeholder="+91 XXXXX XXXXX"
++                className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 transition-all placeholder:text-slate-400 focus:outline-none hover:border-slate-300 focus:border-[#f0b31e] focus:ring-4 focus:ring-[#f0b31e]/15 dark:border-slate-800 dark:bg-slate-900/80 dark:text-white dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-[#f0b31e]"
++              />
++            </div>
++
++            <div>
++              <div className="flex items-center justify-between mb-2">
++                <label htmlFor="clWhatsapp" className="font-mono text-[11px] font-semibold tracking-[0.1em] text-slate-500 dark:text-slate-400 uppercase">
++                  WhatsApp Number *
++                </label>
++              </div>
++              <input
++                id="clWhatsapp"
++                type="tel"
++                value={whatsapp}
++                onChange={(e) => setWhatsapp(e.target.value)}
++                placeholder="+91 XXXXX XXXXX"
++                className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 transition-all placeholder:text-slate-400 focus:outline-none hover:border-slate-300 focus:border-[#f0b31e] focus:ring-4 focus:ring-[#f0b31e]/15 dark:border-slate-800 dark:bg-slate-900/80 dark:text-white dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-[#f0b31e]"
++              />
++            </div>
++
+             {/* Total Projects Field */}
+             <div>
+               <div className="flex items-center justify-between mb-2">
+diff --git a/app/api/auth/[...nextauth]/route.ts b/app/api/auth/[...nextauth]/route.ts
+index 3ccc239..8223608 100644
+--- a/app/api/auth/[...nextauth]/route.ts
++++ b/app/api/auth/[...nextauth]/route.ts
+@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
+ import bcrypt from "bcryptjs";
+ import { cookies } from "next/headers";
+ import { AUTH_ERROR } from "@/lib/auth-errors";
++import { enqueueOnboardingEmails } from "@/lib/onboardingMail";
+ 
+ /** Returns an error code when the selected login side does not match the account's role. */
+ function loginRoleMismatch(accountRole: string, selected?: string | null) {
+@@ -106,7 +107,7 @@ export const authOptions: NextAuthOptions = {
+ 
+           const finalRole = intendedRole === "ENGINEER" ? "ENGINEER" : "CLIENT";
+ 
+-          await prisma.user.create({
++          const createdUser = await prisma.user.create({
+             data: {
+               email: user.email,
+               name: user.name,
+@@ -115,6 +116,7 @@ export const authOptions: NextAuthOptions = {
+               emailVerified: new Date(),
+             }
+           });
++          await enqueueOnboardingEmails(createdUser.id, finalRole);
+         }
+       }
+       return true;
+diff --git a/app/api/auth/register/route.ts b/app/api/auth/register/route.ts
+index eb5fea2..1485bf6 100644
+--- a/app/api/auth/register/route.ts
++++ b/app/api/auth/register/route.ts
+@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
+ import bcrypt from "bcryptjs";
+ import { z } from "zod";
+ import { AFFILIATE_COOKIE } from "@/lib/affiliate";
++import { enqueueOnboardingEmails } from "@/lib/onboardingMail";
+ 
+ const registerSchema = z.object({
+   name: z.string().min(2, "Name must be at least 2 characters"),
+@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
+         })
+       : null;
+ 
+-    await prisma.user.create({
++    const created = await prisma.user.create({
+       data: { 
+         name, 
+         email, 
+@@ -52,6 +53,8 @@ export async function POST(req: NextRequest) {
+       }
+     });
+ 
++    await enqueueOnboardingEmails(created.id, role);
++
+     return NextResponse.json( { success: true, message: "User registered successfully" }, { status: 201 } );
+ 
+   } catch {
+diff --git a/app/api/client/profile/route.ts b/app/api/client/profile/route.ts
+index 0e26f64..6ecba6e 100644
+--- a/app/api/client/profile/route.ts
++++ b/app/api/client/profile/route.ts
+@@ -41,6 +41,7 @@ export async function GET() {
+         id: userData.id, 
+         name: userData.name, 
+         phone: userData.phone,
++        whatsapp: userData.whatsapp,
+         image: userData.image, 
+         bio: userData.bio, 
+         email: userData.email
+@@ -56,6 +57,7 @@ export async function GET() {
+ const clientProfileSchema = z.object({
+   name: z.string().optional(),
+   phone: z.string().optional(),
++  whatsapp: z.string().optional(),
+   bio: z.string().optional(),
+   totalProjects: z.number().int().min(0).optional(),
+   totalBudget: z.number().min(0).optional(),
+@@ -74,6 +76,7 @@ export async function POST(req: NextRequest) {
+       const formData = await req.formData();
+       data.name = formData.get("name") as string || undefined;
+       data.phone = formData.get("phone") as string || undefined;
++      data.whatsapp = formData.get("whatsapp") as string || undefined;
+       data.bio = formData.get("bio") as string || undefined;
+       
+       const profileImage = formData.get("profileImage") as File | null;
+@@ -95,6 +98,7 @@ export async function POST(req: NextRequest) {
+       data: {
+         name: data.name ?? user.name,
+         phone: data.phone ?? user.phone,
++        whatsapp: data.whatsapp ?? user.whatsapp,
+         bio: data.bio ?? user.bio,
+         image: data.image ?? user.image
+       }
+diff --git a/app/api/engineer/profile/route.ts b/app/api/engineer/profile/route.ts
+index 21940cd..1b7333b 100644
+--- a/app/api/engineer/profile/route.ts
++++ b/app/api/engineer/profile/route.ts
+@@ -253,6 +253,7 @@ export async function PUT(req: NextRequest) {
+ 
+     const name = formData.get("name") as string | null;
+     const phone = formData.get("phone") as string | null;
++    const whatsapp = formData.get("whatsapp") as string | null;
+     const bio = formData.get("bio") as string | null;
+     const profileImage = formData.get("profileImage") as File | null;
+ 
+@@ -267,6 +268,7 @@ export async function PUT(req: NextRequest) {
+       data: {
+         name: name || user.name,
+         phone: phone || user.phone,
++        whatsapp: whatsapp || user.whatsapp,
+         bio: bio || user.bio,
+         image: imageUrl
+       }
+diff --git a/components/engineer/profile/modals/EditProfileModal.tsx b/components/engineer/profile/modals/EditProfileModal.tsx
+index 55718c5..3515190 100644
+--- a/components/engineer/profile/modals/EditProfileModal.tsx
++++ b/components/engineer/profile/modals/EditProfileModal.tsx
+@@ -9,6 +9,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: {
+   const [isSaving, setIsSaving] = useState(false);
+   const [name, setName] = useState("");
+   const [phone, setPhone] = useState("");
++  const [whatsapp, setWhatsapp] = useState("");
+   const [bio, setBio] = useState("");
+   const [file, setFile] = useState<File | null>(null);
+   const [preview, setPreview] = useState("");
+@@ -17,6 +18,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: {
+     if (user && isOpen) {
+       setName(user.name || "");
+       setPhone(user.phone || "");
++      setWhatsapp(user.whatsapp || "");
+       setBio(user.bio || "");
+       setPreview(user.image || "");
+       setFile(null);
+@@ -29,6 +31,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: {
+     const formData = new FormData();
+     formData.append("name", name);
+     formData.append("phone", phone);
++    formData.append("whatsapp", whatsapp);
+     formData.append("bio", bio);
+     if (file) formData.append("profileImage", file);
+ 
+@@ -51,7 +54,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: {
+     <EngineerModal isOpen={isOpen} onClose={onClose} className="max-w-[600px]">
+       <div className="p-8">
+         <h4 className="text-2xl font-bold font-inter text-[var(--text-primary)] mb-2">Edit Personal Info</h4>
+-        <p className="text-sm text-[var(--text-muted)] font-inter mb-6">Update your photo, name, phone, and bio.</p>
++        <p className="text-sm text-[var(--text-muted)] font-inter mb-6">Update your photo, name, contact numbers, and bio.</p>
+ 
+         <form onSubmit={handleSave} className="space-y-5">
+           <div className="flex items-center gap-6 mb-2">
+@@ -74,7 +77,11 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: {
+             </div>
+             <div className="col-span-2 sm:col-span-1">
+               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Phone Number</label>
+-              <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
++              <input required value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
++            </div>
++            <div className="col-span-2 sm:col-span-1">
++              <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">WhatsApp Number</label>
++              <input required value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
+             </div>
+             <div className="col-span-2">
+               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Bio</label>
+diff --git a/lib/email.ts b/lib/email.ts
+index 5a4d416..c731d8a 100644
+--- a/lib/email.ts
++++ b/lib/email.ts
+@@ -24,4 +24,16 @@ const sendEmail = async (to: string, subject: string, html: string): Promise<boo
+     }
+ }
+ 
++/** Like sendEmail but surfaces the failure reason so callers can log and retry. */
++export const sendEmailWithResult = async (
++    to: string, subject: string, html: string
++): Promise<{ ok: boolean; error?: string }> => {
++    try {
++        await transporter.sendMail({ from: process.env.EMAIL_USER, to, subject, html });
++        return { ok: true };
++    } catch (err) {
++        return { ok: false, error: err instanceof Error ? err.message : String(err) };
++    }
++};
++
+ export default sendEmail;
+\ No newline at end of file
+diff --git a/lib/onboardingMail.ts b/lib/onboardingMail.ts
+new file mode 100644
+index 0000000..8e8cf36
+--- /dev/null
++++ b/lib/onboardingMail.ts
+@@ -0,0 +1,209 @@
++import { prisma } from "@/lib/prisma";
++import { sendEmailWithResult } from "@/lib/email";
++import {
++  onboardingWelcomeTemplate,
++  onboardingCompleteDetailsTemplate,
++  onboardingPostProjectTemplate,
++  onboardingCompleteProfileTemplate,
++} from "@/lib/templates";
++
++/**
++ * Onboarding mail queue.
++ *
++ * Signup enqueues rows (event-based); a 1-minute worker sends whatever is due.
++ * Completion is re-checked against the DB at send time, so a mail never goes out
++ * after the user finished the step. Every attempt is recorded on the row
++ * (status / attempts / lastError / lastSentAt) and in the server log.
++ */
++
++type MailType = "WELCOME" | "COMPLETE_DETAILS" | "POST_PROJECT" | "COMPLETE_PROFILE";
++
++const MIN = 60 * 1000;
++const HOUR = 60 * MIN;
++const DAY = 24 * HOUR;
++
++const TICK_MS = 60 * 1000;
++const COMPLETE_DETAILS_DELAY_MS = 2 * MIN; // "right after welcome"
++const POST_PROJECT_DELAY_MS = 1 * DAY;     // client "second mail" (assumption, tune here)
++const COMPLETE_PROFILE_FIRST_DELAY_MS = 1 * DAY;
++const COMPLETE_PROFILE_REPEAT_MS = 1 * DAY;
++const STALE_LOCK_MS = 10 * MIN;
++const MAX_ATTEMPTS = 5;
++const RETRY_BACKOFF_MS = [5 * MIN, 15 * MIN, 1 * HOUR, 6 * HOUR]; // after failure #1..#4
++const BATCH_SIZE = 50;
++
++const baseUrl = () => (process.env.NEXTAUTH_URL || "").replace(/\/$/, "");
++const log = (msg: string) => console.log(`[OnboardingMail] ${msg}`);
++
++/** Enqueue the onboarding sequence for a brand-new user. Safe to call twice (unique per user+type). */
++export async function enqueueOnboardingEmails(userId: string, role: string) {
++  if (role !== "CLIENT" && role !== "ENGINEER") return;
++  const now = Date.now();
++  const plan: { type: MailType; sendAt: number }[] = [
++    { type: "WELCOME", sendAt: now },
++    { type: "COMPLETE_DETAILS", sendAt: now + COMPLETE_DETAILS_DELAY_MS },
++    role === "CLIENT"
++      ? { type: "POST_PROJECT", sendAt: now + POST_PROJECT_DELAY_MS }
++      : { type: "COMPLETE_PROFILE", sendAt: now + COMPLETE_PROFILE_FIRST_DELAY_MS },
++  ];
++  try {
++    await prisma.onboardingEmail.createMany({
++      data: plan.map((p) => ({ userId, type: p.type, sendAt: new Date(p.sendAt) })),
++      skipDuplicates: true,
++    });
++  } catch (err) {
++    // Never block signup because of the mail queue.
++    console.error("[OnboardingMail] enqueue failed", err);
++  }
++}
++
++type UserCtx = {
++  id: string; name: string | null; email: string; role: string; phone: string | null;
++  whatsapp: string | null; isSuspended: boolean;
++  clientProfile: { id: string } | null; engineerProfile: { id: string } | null;
++};
++
++/** Returns a reason string when the step is already done (=> cancel), otherwise null. */
++async function completionReason(type: MailType, u: UserCtx): Promise<string | null> {
++  if (u.isSuspended) return "user suspended";
++  switch (type) {
++    case "COMPLETE_DETAILS":
++      return u.phone?.trim() && u.whatsapp?.trim() ? "details completed" : null;
++    case "POST_PROJECT": {
++      if (!u.clientProfile) return null;
++      const n = await prisma.project.count({ where: { clientId: u.clientProfile.id } });
++      return n > 0 ? "project posted" : null;
++    }
++    case "COMPLETE_PROFILE":
++      return u.engineerProfile ? "profile completed" : null;
++    default:
++      return null;
++  }
++}
++
++function build(type: MailType, u: UserCtx): { subject: string; html: string } {
++  const isEng = u.role === "ENGINEER";
++  const home = `${baseUrl()}/${isEng ? "engineer" : "client"}`;
++  const profile = `${baseUrl()}/${isEng ? "engineer" : "client"}/profile`;
++  const name = u.name || "";
++  switch (type) {
++    case "WELCOME":
++      return { subject: "Welcome to Tech Engi 🎉", html: onboardingWelcomeTemplate(name, isEng, home) };
++    case "COMPLETE_DETAILS":
++      return { subject: "Complete your details on Tech Engi", html: onboardingCompleteDetailsTemplate(name, profile) };
++    case "POST_PROJECT":
++      return { subject: "Post your project on Tech Engi", html: onboardingPostProjectTemplate(name, `${baseUrl()}/client`) };
++    case "COMPLETE_PROFILE":
++      return { subject: "Complete your engineer profile", html: onboardingCompleteProfileTemplate(name, profile) };
++  }
++}
++
++async function processOne(id: string) {
++  // Claim the row so two workers/instances never send the same mail.
++  const claimed = await prisma.onboardingEmail.updateMany({
++    where: { id, status: "PENDING" },
++    data: { status: "PROCESSING", lockedAt: new Date() },
++  });
++  if (claimed.count === 0) return;
++
++  const row = await prisma.onboardingEmail.findUnique({
++    where: { id },
++    include: {
++      user: {
++        select: {
++          id: true, name: true, email: true, role: true, phone: true, whatsapp: true, isSuspended: true,
++          clientProfile: { select: { id: true } }, engineerProfile: { select: { id: true } },
++        },
++      },
++    },
++  });
++  if (!row) return;
++  const type = row.type as MailType;
++  const u = row.user as UserCtx;
++
++  // Stop as soon as the user completed the step.
++  const done = await completionReason(type, u);
++  if (done) {
++    await prisma.onboardingEmail.update({
++      where: { id }, data: { status: "CANCELLED", cancelReason: done, lockedAt: null },
++    });
++    log(`cancelled ${type} for ${u.email}: ${done}`);
++    return;
++  }
++
++  // Ordering: details/post-project mails only go after the welcome mail has been sent.
++  if (type !== "WELCOME" && type !== "COMPLETE_PROFILE") {
++    const welcome = await prisma.onboardingEmail.findUnique({
++      where: { userId_type: { userId: u.id, type: "WELCOME" } }, select: { status: true },
++    });
++    if (welcome && (welcome.status === "PENDING" || welcome.status === "PROCESSING")) {
++      await prisma.onboardingEmail.update({
++        where: { id }, data: { status: "PENDING", lockedAt: null, sendAt: new Date(Date.now() + TICK_MS) },
++      });
++      return;
++    }
++  }
++
++  const { subject, html } = build(type, u);
++  const result = await sendEmailWithResult(u.email, subject, html);
++
++  if (result.ok) {
++    const recurring = type === "COMPLETE_PROFILE";
++    await prisma.onboardingEmail.update({
++      where: { id },
++      data: {
++        status: recurring ? "PENDING" : "SENT",
++        sendAt: recurring ? new Date(Date.now() + COMPLETE_PROFILE_REPEAT_MS) : row.sendAt,
++        sentCount: { increment: 1 }, attempts: 0, lastError: null, lastSentAt: new Date(), lockedAt: null,
++      },
++    });
++    log(`sent ${type} to ${u.email} (#${row.sentCount + 1})`);
++    return;
++  }
++
++  const attempts = row.attempts + 1;
++  if (attempts >= MAX_ATTEMPTS) {
++    await prisma.onboardingEmail.update({
++      where: { id }, data: { status: "FAILED", attempts, lastError: result.error, lockedAt: null },
++    });
++    console.error(`[OnboardingMail] FAILED ${type} to ${u.email} after ${attempts} attempts: ${result.error}`);
++    return;
++  }
++  const backoff = RETRY_BACKOFF_MS[Math.min(attempts - 1, RETRY_BACKOFF_MS.length - 1)];
++  await prisma.onboardingEmail.update({
++    where: { id },
++    data: { status: "PENDING", attempts, lastError: result.error, sendAt: new Date(Date.now() + backoff), lockedAt: null },
++  });
++  console.warn(`[OnboardingMail] retry ${attempts}/${MAX_ATTEMPTS} for ${type} to ${u.email} in ${backoff / MIN}m: ${result.error}`);
++}
++
++export async function processOnboardingQueue() {
++  // Recover rows left PROCESSING by a crashed worker.
++  await prisma.onboardingEmail.updateMany({
++    where: { status: "PROCESSING", lockedAt: { lt: new Date(Date.now() - STALE_LOCK_MS) } },
++    data: { status: "PENDING", lockedAt: null },
++  });
++
++  const due = await prisma.onboardingEmail.findMany({
++    where: { status: "PENDING", sendAt: { lte: new Date() } },
++    orderBy: { sendAt: "asc" },
++    take: BATCH_SIZE,
++    select: { id: true },
++  });
++  for (const { id } of due) {
++    try { await processOne(id); } catch (err) { console.error("[OnboardingMail] processOne error", err); }
++  }
++}
++
++let running = false;
++export function startOnboardingMailJob() {
++  const tick = async () => {
++    if (running) return; // don't overlap slow ticks
++    running = true;
++    try { await processOnboardingQueue(); }
++    catch (err) { console.error("[OnboardingMail]", err); }
++    finally { running = false; }
++  };
++  tick();
++  setInterval(tick, TICK_MS);
++}
+diff --git a/lib/templates.ts b/lib/templates.ts
+index 0ae8938..d97efea 100644
+--- a/lib/templates.ts
++++ b/lib/templates.ts
+@@ -442,4 +442,54 @@ export const clientProjectInvitationEmailTemplate = (
+       </p>
+     </div>
+   `;
+-};
+\ No newline at end of file
++};
++
++// ---------- Onboarding mails ----------
++const onboardingShell = (title: string, body: string, ctaLabel: string, ctaUrl: string) => `
++  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 10px;">
++    <h2 style="color: #333;">${title}</h2>
++    ${body}
++    <p style="margin: 24px 0;">
++      <a href="${ctaUrl}" style="background:#111827;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block;">${ctaLabel}</a>
++    </p>
++    <p style="color:#777;font-size:13px;">You are receiving this because you signed up on Tech Engi.</p>
++  </div>
++`;
++
++export const onboardingWelcomeTemplate = (name: string, isEngineer: boolean, dashboardUrl: string) =>
++  onboardingShell(
++    `Welcome to Tech Engi, ${name || "there"} 🎉`,
++    `<p style="color:#555;font-size:16px;">Your account is ready. ${
++      isEngineer
++        ? "Next step: complete your engineer profile so we can start matching you with projects."
++        : "Next step: tell us a bit about yourself and post your first project."
++    }</p>`,
++    "Go to my dashboard",
++    dashboardUrl
++  );
++
++export const onboardingCompleteDetailsTemplate = (name: string, profileUrl: string) =>
++  onboardingShell(
++    "Complete your details",
++    `<p style="color:#555;font-size:16px;">Hi ${name || "there"}, please update your account details.</p>
++     <p style="color:#555;font-size:16px;"><b>Your contact number and WhatsApp number are mandatory</b> — we use them to reach you about projects.</p>`,
++    "Update my details",
++    profileUrl
++  );
++
++export const onboardingPostProjectTemplate = (name: string, projectUrl: string) =>
++  onboardingShell(
++    "Post your project",
++    `<p style="color:#555;font-size:16px;">Hi ${name || "there"}, you haven't posted a project yet. Share your requirement and we'll match you with a verified engineer.</p>`,
++    "Post my project",
++    projectUrl
++  );
++
++export const onboardingCompleteProfileTemplate = (name: string, profileUrl: string) =>
++  onboardingShell(
++    "Complete your engineer profile",
++    `<p style="color:#555;font-size:16px;">Hi ${name || "there"}, your profile is still incomplete. Finish it to get approved and start receiving project invitations.</p>
++     <p style="color:#777;font-size:14px;">We'll keep reminding you daily until it's done.</p>`,
++    "Complete my profile",
++    profileUrl
++  );
+diff --git a/prisma/migrations/20261130000000_onboarding_emails/migration.sql b/prisma/migrations/20261130000000_onboarding_emails/migration.sql
+new file mode 100644
+index 0000000..e859dcd
+--- /dev/null
++++ b/prisma/migrations/20261130000000_onboarding_emails/migration.sql
+@@ -0,0 +1,36 @@
++-- AlterTable
++ALTER TABLE "User" ADD COLUMN "whatsapp" TEXT;
++
++-- CreateEnum
++CREATE TYPE "OnboardingEmailType" AS ENUM ('WELCOME', 'COMPLETE_DETAILS', 'POST_PROJECT', 'COMPLETE_PROFILE');
++
++-- CreateEnum
++CREATE TYPE "OnboardingEmailStatus" AS ENUM ('PENDING', 'PROCESSING', 'SENT', 'FAILED', 'CANCELLED');
++
++-- CreateTable
++CREATE TABLE "OnboardingEmail" (
++    "id" TEXT NOT NULL,
++    "userId" TEXT NOT NULL,
++    "type" "OnboardingEmailType" NOT NULL,
++    "status" "OnboardingEmailStatus" NOT NULL DEFAULT 'PENDING',
++    "sendAt" TIMESTAMP(3) NOT NULL,
++    "attempts" INTEGER NOT NULL DEFAULT 0,
++    "sentCount" INTEGER NOT NULL DEFAULT 0,
++    "lastError" TEXT,
++    "lastSentAt" TIMESTAMP(3),
++    "lockedAt" TIMESTAMP(3),
++    "cancelReason" TEXT,
++    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
++    "updatedAt" TIMESTAMP(3) NOT NULL,
++
++    CONSTRAINT "OnboardingEmail_pkey" PRIMARY KEY ("id")
++);
++
++-- CreateIndex
++CREATE UNIQUE INDEX "OnboardingEmail_userId_type_key" ON "OnboardingEmail"("userId", "type");
++
++-- CreateIndex
++CREATE INDEX "OnboardingEmail_status_sendAt_idx" ON "OnboardingEmail"("status", "sendAt");
++
++-- AddForeignKey
++ALTER TABLE "OnboardingEmail" ADD CONSTRAINT "OnboardingEmail_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index c31ad32..38cf211 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -20,6 +20,8 @@ model User {
+   isSuspended          Boolean                      @default(false)
+   bio                  String?
+   phone                String?
++  whatsapp             String?
++  onboardingEmails     OnboardingEmail[]
+   accounts             Account[]
+   clientProfile        ClientProfile?
+   conversationsAsUser1 Conversation[]               @relation("User1Conversations")
+@@ -696,3 +698,42 @@ model AffiliateWithdrawal {
+ 
+   @@index([userId])
+ }
++
++
++enum OnboardingEmailType {
++  WELCOME
++  COMPLETE_DETAILS
++  POST_PROJECT
++  COMPLETE_PROFILE
++}
++
++enum OnboardingEmailStatus {
++  PENDING
++  PROCESSING
++  SENT
++  FAILED
++  CANCELLED
++}
++
++// Event-based queue + delivery log for onboarding mails. One row per (user, mail type).
++// COMPLETE_PROFILE is recurring: after each send the same row is re-armed for +24h
++// until the engineer completes their profile, then it is CANCELLED.
++model OnboardingEmail {
++  id          String                @id @default(uuid())
++  userId      String
++  type        OnboardingEmailType
++  status      OnboardingEmailStatus @default(PENDING)
++  sendAt      DateTime
++  attempts    Int                   @default(0) // consecutive failed attempts for the current send
++  sentCount   Int                   @default(0)
++  lastError   String?
++  lastSentAt  DateTime?
++  lockedAt    DateTime?
++  cancelReason String?
++  createdAt   DateTime              @default(now())
++  updatedAt   DateTime              @updatedAt
++  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
++
++  @@unique([userId, type])
++  @@index([status, sendAt])
++}
+diff --git a/server.ts b/server.ts
+index 3bca663..ec3849f 100644
+--- a/server.ts
++++ b/server.ts
+@@ -7,6 +7,7 @@ import registerDirectChatHandlers from "./socket/directChatHandler";
+ import registerProjectChatHandlers from "./socket/projectChatHandler";
+ import registerBoardHandlers from "./socket/boardHandler";
+ import { startInvitationExpiryJob } from "./lib/invitationExpiry";
++import { startOnboardingMailJob } from "./lib/onboardingMail";
+ 
+ const dev = process.env.NODE_ENV !== "production";
+ const hostname = "localhost";
+@@ -19,6 +20,7 @@ const onlineUsers = new Map<string, Set<string>>();
+ 
+ app.prepare().then(() => {
+   startInvitationExpiryJob();
++  startOnboardingMailJob();
+   const httpServer = createServer((req, res) => {
+     const parsedUrl = parse(req.url!, true);
+     handle(req, res, parsedUrl);
+-- 
+2.43.0
+

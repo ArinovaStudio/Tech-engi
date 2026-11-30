@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { AFFILIATE_COOKIE } from "@/lib/affiliate";
+import { enqueueOnboardingEmails } from "@/lib/onboardingMail";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
         })
       : null;
 
-    await prisma.user.create({
+    const created = await prisma.user.create({
       data: { 
         name, 
         email, 
@@ -51,6 +52,8 @@ export async function POST(req: NextRequest) {
         ...(refLink ? { referredByLinkId: refLink.id } : {}),
       }
     });
+
+    await enqueueOnboardingEmails(created.id, role);
 
     return NextResponse.json( { success: true, message: "User registered successfully" }, { status: 201 } );
 

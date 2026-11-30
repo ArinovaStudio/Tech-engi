@@ -443,3 +443,53 @@ export const clientProjectInvitationEmailTemplate = (
     </div>
   `;
 };
+
+// ---------- Onboarding mails ----------
+const onboardingShell = (title: string, body: string, ctaLabel: string, ctaUrl: string) => `
+  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 10px;">
+    <h2 style="color: #333;">${title}</h2>
+    ${body}
+    <p style="margin: 24px 0;">
+      <a href="${ctaUrl}" style="background:#111827;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block;">${ctaLabel}</a>
+    </p>
+    <p style="color:#777;font-size:13px;">You are receiving this because you signed up on Tech Engi.</p>
+  </div>
+`;
+
+export const onboardingWelcomeTemplate = (name: string, isEngineer: boolean, dashboardUrl: string) =>
+  onboardingShell(
+    `Welcome to Tech Engi, ${name || "there"} 🎉`,
+    `<p style="color:#555;font-size:16px;">Your account is ready. ${
+      isEngineer
+        ? "Next step: complete your engineer profile so we can start matching you with projects."
+        : "Next step: tell us a bit about yourself and post your first project."
+    }</p>`,
+    "Go to my dashboard",
+    dashboardUrl
+  );
+
+export const onboardingCompleteDetailsTemplate = (name: string, profileUrl: string) =>
+  onboardingShell(
+    "Complete your details",
+    `<p style="color:#555;font-size:16px;">Hi ${name || "there"}, please update your account details.</p>
+     <p style="color:#555;font-size:16px;"><b>Your contact number and WhatsApp number are mandatory</b> — we use them to reach you about projects.</p>`,
+    "Update my details",
+    profileUrl
+  );
+
+export const onboardingPostProjectTemplate = (name: string, projectUrl: string) =>
+  onboardingShell(
+    "Post your project",
+    `<p style="color:#555;font-size:16px;">Hi ${name || "there"}, you haven't posted a project yet. Share your requirement and we'll match you with a verified engineer.</p>`,
+    "Post my project",
+    projectUrl
+  );
+
+export const onboardingCompleteProfileTemplate = (name: string, profileUrl: string) =>
+  onboardingShell(
+    "Complete your engineer profile",
+    `<p style="color:#555;font-size:16px;">Hi ${name || "there"}, your profile is still incomplete. Finish it to get approved and start receiving project invitations.</p>
+     <p style="color:#777;font-size:14px;">We'll keep reminding you daily until it's done.</p>`,
+    "Complete my profile",
+    profileUrl
+  );

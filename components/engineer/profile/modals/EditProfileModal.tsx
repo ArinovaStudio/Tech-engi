@@ -9,6 +9,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
   const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [bio, setBio] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -17,6 +18,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
     if (user && isOpen) {
       setName(user.name || "");
       setPhone(user.phone || "");
+      setWhatsapp(user.whatsapp || "");
       setBio(user.bio || "");
       setPreview(user.image || "");
       setFile(null);
@@ -29,6 +31,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
     const formData = new FormData();
     formData.append("name", name);
     formData.append("phone", phone);
+    formData.append("whatsapp", whatsapp);
     formData.append("bio", bio);
     if (file) formData.append("profileImage", file);
 
@@ -51,7 +54,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
     <EngineerModal isOpen={isOpen} onClose={onClose} className="max-w-[600px]">
       <div className="p-8">
         <h4 className="text-2xl font-bold font-inter text-[var(--text-primary)] mb-2">Edit Personal Info</h4>
-        <p className="text-sm text-[var(--text-muted)] font-inter mb-6">Update your photo, name, phone, and bio.</p>
+        <p className="text-sm text-[var(--text-muted)] font-inter mb-6">Update your photo, name, contact numbers, and bio.</p>
 
         <form onSubmit={handleSave} className="space-y-5">
           <div className="flex items-center gap-6 mb-2">
@@ -74,7 +77,11 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
             </div>
             <div className="col-span-2 sm:col-span-1">
               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Phone Number</label>
-              <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
+              <input required value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">WhatsApp Number</label>
+              <input required value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Bio</label>

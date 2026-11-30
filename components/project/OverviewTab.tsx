@@ -139,7 +139,7 @@ export default function OverviewTab({ project }: { project: any }) {
               <div style={{ background: T.primaryLight, border: `1px solid ${T.border}`, borderRadius: 12, padding: "14px 16px" }}>
                 <p style={{ margin: "0 0 6px", fontSize: 11, color: T.textMuted }}>{project.repository?.split("/")[4]?.split(".git")[0]}</p>
                 <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: "6px 10px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <code style={{ fontSize: 12, color: T.text, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{project.repository}</code>
+                  <code style={{ fontSize: 12, color: T.text, flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{project.repository}</code>
                   <button onClick={() => copyTextToClipboard(project.repository!)} style={{ width: 28, height: 28, borderRadius: 6, background: T.primary, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginLeft: 8 }}>
                     {isCopied ? <LucideCheckCheck size={13} color="#fff" /> : <LucideCopy size={13} color="#fff" />}
                   </button>
@@ -194,13 +194,13 @@ export default function OverviewTab({ project }: { project: any }) {
                     <div className="bg-white border border-gray-200 rounded-xl p-5 dark:bg-card dark:border-slate-800">
                       <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 dark:text-slate-400">Typography</p>
                       <div className="space-y-3">
-                        <div className="grid grid-cols-[120px_1fr]">
+                        <div className="grid grid-cols-[100px_1fr] sm:grid-cols-[120px_1fr] gap-2">
                           <span className="text-xs font-semibold text-gray-600 dark:text-slate-400">Primary Font</span>
-                          <span className="text-sm text-gray-900 dark:text-slate-100">{project.designSystem.fonts?.primary || "-"}</span>
+                          <span className="text-sm text-gray-900 break-words min-w-0 dark:text-slate-100">{project.designSystem.fonts?.primary || "-"}</span>
                         </div>
-                        <div className="grid grid-cols-[120px_1fr]">
+                        <div className="grid grid-cols-[100px_1fr] sm:grid-cols-[120px_1fr] gap-2">
                           <span className="text-xs font-semibold text-gray-600 dark:text-slate-400">Secondary Font</span>
-                          <span className="text-sm text-gray-900 dark:text-slate-100">{project.designSystem.fonts?.secondary || "-"}</span>
+                          <span className="text-sm text-gray-900 break-words min-w-0 dark:text-slate-100">{project.designSystem.fonts?.secondary || "-"}</span>
                         </div>
                       </div>
                     </div>
@@ -224,9 +224,9 @@ export default function OverviewTab({ project }: { project: any }) {
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 dark:text-slate-400">Layout Style</p>
                         <div className="space-y-2">
                           {Object.entries(project.designSystem.layoutStyle).map(([key, value]: any) => (
-                            <div key={key} className="grid grid-cols-[110px_1fr] sm:grid-cols-[160px_1fr] items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
+                            <div key={key} className="grid grid-cols-[100px_1fr] sm:grid-cols-[160px_1fr] gap-2 items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
                               <span className="text-xs font-semibold text-gray-700 capitalize dark:text-slate-300">{key}</span>
-                              <span className="text-sm text-gray-900 dark:text-slate-100">{String(value)}</span>
+                              <span className="text-sm text-gray-900 break-words min-w-0 dark:text-slate-100">{String(value)}</span>
                             </div>
                           ))}
                         </div>
@@ -238,9 +238,9 @@ export default function OverviewTab({ project }: { project: any }) {
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 dark:text-slate-400">Visual Guidelines</p>
                         <div className="space-y-2">
                           {Object.entries(project.designSystem.visualGuidelines).map(([key, value]: any) => (
-                            <div key={key} className="grid grid-cols-[110px_1fr] sm:grid-cols-[160px_1fr] items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
+                            <div key={key} className="grid grid-cols-[100px_1fr] sm:grid-cols-[160px_1fr] gap-2 items-center px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-800">
                               <span className="text-xs font-semibold text-gray-700 capitalize dark:text-slate-300">{key}</span>
-                              <span className="text-sm text-gray-900 dark:text-slate-100">{String(value)}</span>
+                              <span className="text-sm text-gray-900 break-words min-w-0 dark:text-slate-100">{String(value)}</span>
                             </div>
                           ))}
                         </div>
@@ -364,7 +364,7 @@ export default function OverviewTab({ project }: { project: any }) {
                 <h2 className="text-base font-bold text-gray-900 mb-4 dark:text-slate-100">Technology Stack</h2>
                 <div className="flex flex-wrap gap-3">
                   {project.technology.map((t: any, i: number) => (
-                    <div key={i} className="border border-gray-300 rounded-lg px-3 py-2 min-w-[120px] dark:border-slate-700">
+                    <div key={i} className="border border-gray-300 rounded-lg px-3 py-2 min-w-[120px] max-w-full break-words dark:border-slate-700">
                       <p className="text-xs font-semibold text-gray-500 dark:text-slate-400">{t.area}</p>
                       <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">{t.tech}</p>
                     </div>
@@ -382,7 +382,7 @@ export default function OverviewTab({ project }: { project: any }) {
                 {project.kanbanTasks.map((task: any) => (
                   <div key={task.id} style={{ padding: "12px", border: `1px solid ${T.border}`, borderRadius: 8, background: T.bg }}>
                     <p style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 600, color: T.text }}>{task.title}</p>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 4 }}>
                       <p style={{ margin: 0, fontSize: 12, color: T.textSec, fontWeight: 500 }}>
                         Status: <span style={{ color: T.primary }}>{task.status.replace("_", " ")}</span>
                       </p>

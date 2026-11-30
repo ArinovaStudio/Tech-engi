@@ -18,7 +18,7 @@ function getTabsForRole() {
 
 function TabBar({ tabs, active, setActive }: { tabs: string[]; active: string; setActive: (t: string) => void }) {
   return (
-    <div className="flex items-center gap-1 border-b border-[var(--border)] bg-white overflow-x-auto dark:bg-card">
+    <div className="flex items-center gap-1 border-b border-[var(--border)] bg-white overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:bg-card">
       <Link href="/engineer/project" className="p-3 hover:bg-[var(--primary-light)] transition-colors shrink-0">
         <ArrowLeft size={18} className="text-[var(--text-muted)]" />
       </Link>
@@ -29,7 +29,7 @@ function TabBar({ tabs, active, setActive }: { tabs: string[]; active: string; s
             id={`tab-${tab.toLowerCase().replace(/\s+/g, "-")}`}
             key={tab}
             onClick={() => setActive(tab)}
-            className={`relative px-4 py-4 text-sm whitespace-nowrap transition-all duration-150 shrink-0
+            className={`relative px-3 sm:px-4 py-3 sm:py-4 text-sm whitespace-nowrap transition-all duration-150 shrink-0
               ${isActive ? "text-[var(--primary)] font-semibold" : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"}`}
           >
             {tab}
@@ -256,10 +256,10 @@ export default function ProjectDetailPage() {
   const tabs = getTabsForRole();
   return (
     <DashboardShell>
-      <div>
-        <h1 className="text-lg font-bold text-[var(--text-primary)] pb-4">{project.title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-base sm:text-lg font-bold text-[var(--text-primary)] pb-3 sm:pb-4 break-words">{project.title}</h1>
         <TabBar tabs={tabs} active={activeTab} setActive={setActiveTab} />
-        <div className="mt-6 px-2">
+        <div className="mt-4 sm:mt-6 px-0 sm:px-2 min-w-0">
           <RoleTabContent tab={activeTab} project={project} />
         </div>
       </div>

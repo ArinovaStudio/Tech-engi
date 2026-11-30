@@ -221,9 +221,9 @@ export default function ChatTab({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="flex flex-col bg-white border border-[var(--border)] relative dark:bg-card" style={{ height: "calc(100vh - 220px)" }}>
+    <div className="flex flex-col bg-white border border-[var(--border)] relative dark:bg-card" style={{ height: "calc(100dvh - 220px)", minHeight: 360 }}>
       {!isAdmin && (
-        <div className="absolute top-4 right-6 z-10">
+        <div className="absolute top-2 right-3 sm:top-4 sm:right-6 z-10">
           {isSelectMode ? (
             <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg shadow-sm border border-gray-200 dark:bg-card dark:border-slate-800">
               <button onClick={() => { setIsSelectMode(false); setSelectedMessageIds([]); }} className="text-xs font-medium text-gray-500 hover:text-gray-700 px-2 py-1 dark:text-slate-400">Cancel</button>
@@ -239,7 +239,7 @@ export default function ChatTab({ projectId }: { projectId: string }) {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-6 py-6 bg-[#f0f2f5] space-y-2">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 bg-[#f0f2f5] space-y-2">
         {nextCursor && (
           <div className="flex justify-center mb-4">
             <button onClick={() => { setLoadingMore(true); loadMessages(nextCursor); }} disabled={loadingMore} className="flex items-center gap-1 text-xs text-[var(--text-muted)] bg-white px-3 py-1.5 rounded-full shadow-sm hover:text-[var(--primary)] transition-colors dark:bg-card">

@@ -256,12 +256,15 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, message: "Failed to update invitation", }, { status: 500, });
       }
 
-      const updateProject = await prisma.project.update({
+      // Assigning an engineer starts the work, same as when the engineer accepts it themselves.
+      // Only a project that is still SEARCHING moves on; other statuses are left as they are.
+      await prisma.project.update({
         where: {
           id: invitation.project.id
         },
         data: {
-          engineerId: invitation?.engineer?.id
+          engineerId: invitation?.engineer?.id,
+          ...(invitation.project.status === "SEARCHING" ? { status: "IN_PROGRESS" as const } : {}),
         }
       })
     }
@@ -390,12 +393,13 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json({ success: false, message: "Failed to update invitation", }, { status: 500, });
       }
 
-      const updateProject = await prisma.project.update({
+      await prisma.project.update({
         where: {
           id: updatedInvitation.project.id
         },
         data: {
-          engineerId: updatedInvitation?.engineer?.id
+          engineerId: updatedInvitation?.engineer?.id,
+          ...(updatedInvitation.project.status === "SEARCHING" ? { status: "IN_PROGRESS" as const } : {}),
         }
       })
     }
@@ -492,7 +496,19 @@ export async function DELETE(req: NextRequest) {
     }
 
     await prisma.$transaction(async (tx) => {
-      // 1. remove engineer from project
+      // 1. remove engineer from project. If work had only just started (IN_PROGRESS),
+      //    the project goes back to SEARCHING so the card matches reality.
+      await tx.project.updateMany({
+        where: {
+          id: invitation.projectId,
+          engineerId: invitation.engineerId,
+          status: "IN_PROGRESS",
+        },
+        data: {
+          engineerId: null,
+          status: "SEARCHING",
+        },
+      });
       await tx.project.updateMany({
         where: {
           id: invitation.projectId,

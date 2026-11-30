@@ -734,7 +734,7 @@ export default function ReportIssueTab({ projectId }: { projectId: string }) {
                 <label className="block text-sm font-medium mb-1.5">
                   Target *
                 </label>
-                <div data-tour="ticket-target" className="flex gap-4">
+                <div data-tour="ticket-target" className="flex flex-wrap gap-x-4 gap-y-2">
                   {targetOptions.map((t) => (
                     <label
                       key={t}
@@ -840,7 +840,7 @@ export default function ReportIssueTab({ projectId }: { projectId: string }) {
                   </p>
 
                   {newTicket.images.length > 0 && (
-                    <div className="mt-5 grid grid-cols-3 gap-3 w-full px-4">
+                    <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 w-full px-4">
                       {newTicket.images.map((file, index) => (
                         <div
                           key={index}

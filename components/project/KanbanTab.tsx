@@ -164,7 +164,7 @@ const NewTaskModal: React.FC<{
                 onChange={(e) => setNewTask({ ...newTask, description: e })}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div id="task-assignee">
                 <label
                   className="block text-sm font-semibold  mb-2"

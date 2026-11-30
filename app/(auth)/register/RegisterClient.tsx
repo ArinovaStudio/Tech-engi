@@ -172,6 +172,7 @@ export default function RegisterClient({ defaultRole = "CLIENT", callbackUrl = n
       const signInRes = await signIn("credentials", {
         email: email.trim().toLowerCase(),
         password,
+        role,
         redirect: false,
       });
 
@@ -220,6 +221,7 @@ export default function RegisterClient({ defaultRole = "CLIENT", callbackUrl = n
       const signInRes = await signIn("credentials", {
         email: email.trim().toLowerCase(),
         password,
+        role,
         redirect: false,
       });
 

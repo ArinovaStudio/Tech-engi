@@ -1,5 +1,6 @@
 "use client";
 
+import { COWORKER_DAY_RATE } from "@/lib/coworker";
 import React, { useCallback, useState } from "react";
 import { Plus, AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -17,7 +18,7 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
   const router = useRouter();
   const { processPayment, loading: isPaying } = usePayment();
   
-  const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: initial ? String(initial.budget) : "", startDate: "", endDate: "" });
+  const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: initial ? String(COWORKER_DAY_RATE) : "", startDate: "", endDate: "" });
   const [instruments, setInstruments] = useState<string[]>([]);
   const [instrInput, setInstrInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -46,6 +47,9 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
     }
   };
 
+  // A project started from the /co-worker booking has a fixed price the client cannot change.
+  const priceLocked = !!initial;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -65,7 +69,7 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: form.title, description: form.description, budget: Number(form.budget),
+          title: form.title, description: form.description, budget: priceLocked ? COWORKER_DAY_RATE : Number(form.budget),
           instruments, startDate: form.startDate || undefined, endDate: form.endDate || undefined,
           isCoWorker: !!initial,
         }),
@@ -144,8 +148,15 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
             </div>
 
             <div>
-              <label className="block text-xs font-medium  text-[var(--text-secondary)] mb-1">Budget (₹) *</label>
+              <label className="block text-xs font-medium  text-[var(--text-secondary)] mb-1">{priceLocked ? "Co-worker for a day (fixed price)" : "Budget (₹) *"}</label>
+              {priceLocked ? (
+                <div className={`${inputCls} flex items-center justify-between cursor-not-allowed opacity-80`} aria-readonly="true">
+                  <span className="font-semibold">₹{COWORKER_DAY_RATE.toLocaleString("en-IN")}</span>
+                  <span className="text-[10px] text-[var(--text-muted)]">Fixed, cannot be changed</span>
+                </div>
+              ) : (
               <input type="number" className={inputCls} placeholder="Min ₹2,000" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} min={MIN_PROJECT_BUDGET} disabled={loading || isPaying} required />
+              )}
               {isBudgetBelowMinimum && (
                 <p className="mt-1 text-xs text-red-600" role="alert">Budget must be at least ₹2,000.</p>
               )}

@@ -90,6 +90,7 @@ export default function LoginClient({ initialRole = "CLIENT", callbackUrl = null
       const res = await signIn("credentials", {
         email: email.trim().toLowerCase(),
         password,
+        role,
         redirect: false,
       });
 
@@ -111,6 +112,7 @@ export default function LoginClient({ initialRole = "CLIENT", callbackUrl = null
     // Tell the server this is a LOGIN, so an unknown Google/GitHub email is sent to sign-up
     // instead of silently becoming a client account.
     document.cookie = "oauth_mode=login; path=/; max-age=120";
+    document.cookie = `login_role=${role}; path=/; max-age=120`;
     signIn(provider, { callbackUrl: redirectTarget });
   };
 

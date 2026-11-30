@@ -11,6 +11,8 @@ export const AUTH_ERROR = {
   NO_PASSWORD: "NO_PASSWORD",
   SUSPENDED: "ACCOUNT_SUSPENDED",
   MISSING: "MISSING_CREDENTIALS",
+  ROLE_MISMATCH_CLIENT: "ROLE_MISMATCH_CLIENT",
+  ROLE_MISMATCH_ENGINEER: "ROLE_MISMATCH_ENGINEER",
 } as const;
 
 export const AUTH_MESSAGES = {
@@ -20,6 +22,8 @@ export const AUTH_MESSAGES = {
   noPassword: "This account was created with Google or GitHub. Use that button to sign in.",
   suspended: "This account has been suspended. Please contact support.",
   missing: "Please enter your email and password.",
+  roleMismatchClient: "This account is registered for hiring. Select “I’m hiring” above to log in.",
+  roleMismatchEngineer: "This account is registered as an engineer. Select “I’m an engineer” above to log in.",
   network: "We couldn't reach the server. Check your internet connection and try again.",
   sessionExpired: "Your session has expired. Please log in again.",
   oauthLinked: "This email is already registered with a different sign-in method. Use the method you originally signed up with.",
@@ -57,6 +61,10 @@ export function humanizeAuthError(raw?: unknown, fallback: string = AUTH_MESSAGE
       return AUTH_MESSAGES.suspended;
     case AUTH_ERROR.MISSING:
       return AUTH_MESSAGES.missing;
+    case AUTH_ERROR.ROLE_MISMATCH_CLIENT:
+      return AUTH_MESSAGES.roleMismatchClient;
+    case AUTH_ERROR.ROLE_MISMATCH_ENGINEER:
+      return AUTH_MESSAGES.roleMismatchEngineer;
     case "SessionRequired":
       return AUTH_MESSAGES.sessionExpired;
     case "OAuthAccountNotLinked":

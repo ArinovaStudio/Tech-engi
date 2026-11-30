@@ -3,15 +3,14 @@ import Link from "next/link";
 import {
   BadgeCheck,
   BookOpen,
-  Box,
   Briefcase,
-  Bug,
   CheckCircle2,
   FileCheck2,
   Lightbulb,
+  MessageCircle,
+  Phone,
   Rocket,
   ShieldCheck,
-  Sparkles,
   Store,
   Users,
   WalletCards,
@@ -21,7 +20,10 @@ import Footer from "@/components/saas/Footer";
 import Header from "@/components/saas/Header";
 import { figtree } from "@/components/saas/fonts";
 import CoWorkerBackground from "./CoWorkerBackground";
+import CoWorkerClock from "./CoWorkerClock";
 import CoWorkerIntake from "./CoWorkerIntake";
+import SituationPicker from "./SituationPicker";
+import TalkToUs from "./TalkToUs";
 import styles from "./CoWorkerPage.module.css";
 
 export const metadata: Metadata = {
@@ -32,63 +34,6 @@ export const metadata: Metadata = {
     canonical: "https://techengi.in/co-worker",
   },
 };
-
-const reasons = [
-  {
-    number: "01",
-    title: "Something is broken",
-    icon: Bug,
-    description:
-      "Your AI tool tried. A human finds the real cause, fixes it for good, tests it, and hands it over working.",
-    note: "Good for bugs, crashes, failed deploys, and payment or login errors.",
-    className: styles.reasonLarge,
-  },
-  {
-    number: "02",
-    title: "You need to build something",
-    icon: Box,
-    description:
-      "Ship the feature your team cannot fit into this sprint, with clear scope and a demo at the end.",
-    note: "Good for features, integrations, dashboards, APIs, and client modules.",
-    className: "",
-  },
-  {
-    number: "03",
-    title: "You have an idea",
-    icon: Lightbulb,
-    description:
-      "Leave with a clear plan and a first working version, not another list of AI suggestions.",
-    note: "Good for startup ideas, side projects, internal tools, and product questions.",
-    className: "",
-  },
-  {
-    number: "04",
-    title: "Your app or site is old or slow",
-    icon: Sparkles,
-    description:
-      "Give the app that runs your business a faster, cleaner, better-looking fresh start.",
-    note: "Good for legacy code, slow pages, outdated design, and messy codebases.",
-    className: styles.reasonHighlight,
-  },
-  {
-    number: "05",
-    title: "Learn while you build",
-    icon: BookOpen,
-    description:
-      "Pair with an engineer, move your project forward, and understand how every part works.",
-    note: "Good for students, junior developers, and founders learning to code.",
-    className: "",
-  },
-  {
-    number: "06",
-    title: "A client deadline is close",
-    icon: Briefcase,
-    description:
-      "Add focused engineering support when your team is full and the client work still needs to ship.",
-    note: "Good for agencies, freelancers, and studios with overflow work.",
-    className: "",
-  },
-];
 
 const daySteps = [
   {
@@ -202,39 +147,7 @@ export default function CoWorkerPage() {
               </p>
             </div>
 
-            <aside className={styles.dayCard} aria-label="A sample co-worker day">
-              <div className={styles.dayCardTop}>
-                <span className={styles.dayCardMark} aria-hidden="true">
-                  te
-                </span>
-                <div>
-                  <p className={styles.dayCardLabel}>If you book right now</p>
-                  <p className={styles.dayCardSub}>12 hours · One engineer</p>
-                </div>
-              </div>
-              <div className={styles.dayTimeline}>
-                <div className={styles.dayTimelineItem}>
-                  <span>Hour 0</span>
-                  <p>Book with ₹870. Most matches within 2 hours.</p>
-                </div>
-                <div className={styles.dayTimelineItem}>
-                  <span>Hour 1</span>
-                  <p>Scope call: agree on what “done” means today.</p>
-                </div>
-                <div className={styles.dayTimelineItem}>
-                  <span>Hr 2–10</span>
-                  <p>Your engineer works, with updates on the dashboard.</p>
-                </div>
-                <div className={styles.dayTimelineItem}>
-                  <span>Hr 11–12</span>
-                  <p>Test, hand over, explain, and approve the work.</p>
-                </div>
-              </div>
-              <div className={styles.offlineNote}>
-                <span aria-hidden="true">✳</span>
-                Verified engineer · NDA · Escrow · You own the work
-              </div>
-            </aside>
+            <CoWorkerClock />
           </div>
           <div className={styles.heroFoot}>
             <span>VERIFIED ENGINEERS</span>
@@ -257,26 +170,7 @@ export default function CoWorkerPage() {
               your 12 hours would go.
             </p>
           </div>
-          <div className={styles.reasonsGrid}>
-            {reasons.map((reason) => (
-              <article
-                className={`${styles.reasonCard} ${reason.className}`}
-                key={reason.number}
-              >
-                <span className={styles.reasonIcon} aria-hidden="true">
-                  <reason.icon />
-                </span>
-                <div>
-                  <h3>{reason.title}</h3>
-                  <p>{reason.description}</p>
-                </div>
-                <p className={styles.tryNote}>
-                  <span>TRY THIS</span>
-                  {reason.note}
-                </p>
-              </article>
-            ))}
-          </div>
+          <SituationPicker />
         </section>
 
         <section className={styles.whySection} aria-labelledby="audience-title">
@@ -389,6 +283,10 @@ export default function CoWorkerPage() {
 
         <CoWorkerIntake />
 
+        <section className={styles.whySection} aria-label="Talk to us before you book">
+          <TalkToUs />
+        </section>
+
         <section className={styles.faqSection} aria-labelledby="faq-title">
           <div className={styles.faqIntro}>
             <p className={styles.eyebrow}>GOOD TO KNOW</p>
@@ -403,7 +301,42 @@ export default function CoWorkerPage() {
             ))}
           </div>
         </section>
+
+        <section className={styles.finalCta} aria-labelledby="final-title">
+          <h2 id="final-title">Your next 12 hours could finish it.</h2>
+          <p>One verified engineer. NDA first. ₹870 to start.</p>
+          <div className={styles.finalActions}>
+            <Link className={styles.primaryButton} href="#booking">
+              Book my Co-worker <span aria-hidden="true">→</span>
+            </Link>
+            <Link className={styles.outlineButton} href="#talk">
+              Ask us first
+            </Link>
+          </div>
+        </section>
       </main>
+
+      <nav className={styles.mobileBar} aria-label="Quick actions">
+        <Link className={`${styles.primaryButton} ${styles.mobileMain}`} href="#booking">
+          Book · ₹870 now
+        </Link>
+        <a
+          className={`${styles.outlineButton} ${styles.mobileSquare}`}
+          href="https://wa.me/916283485334"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp us"
+        >
+          <MessageCircle aria-hidden="true" />
+        </a>
+        <a
+          className={`${styles.outlineButton} ${styles.mobileSquare}`}
+          href="tel:+916283485334"
+          aria-label="Call us"
+        >
+          <Phone aria-hidden="true" />
+        </a>
+      </nav>
 
       <Footer />
     </div>

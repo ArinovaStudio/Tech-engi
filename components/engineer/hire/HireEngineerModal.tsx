@@ -11,9 +11,12 @@ const MIN_BUDGET = 2000;
 export function HireEngineerModal({ onClose, initial }: { onClose: () => void; initial?: { title: string; description: string; budget: number } }) {
   const router = useRouter();
   const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: initial ? String(initial.budget) : "", startDate: "", endDate: "" });
-  // Opening from the /co-worker booking form preselects the fixed-price job type.
-  const [coWorker, setCoWorker] = useState(!!initial);
-  const [days, setDays] = useState(initial ? Math.max(1, Math.round(initial.budget / COWORKER_DAY_RATE)) : 1);
+  // Normal "Hire an Engineer" is always a regular project (you set the budget).
+  // Co-worker for a day only comes from the /co-worker booking, so the two flows stay separate.
+  const coWorker = !!initial;
+  // Coming from the /co-worker booking: always a single co-worker day at the fixed rate, nothing to choose.
+  const fromCoWorker = !!initial;
+  const [days, setDays] = useState(1);
   const [instruments, setInstruments] = useState<string[]>([]);
   const [instrInput, setInstrInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -94,22 +97,12 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
               <textarea className={`${inputCls} resize-none`} rows={3} maxLength={500} placeholder="Describe the work (min 20 chars)"
                 value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} disabled={loading} required />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Job type *</label>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" disabled={loading} onClick={() => setCoWorker(false)}
-                  className={`px-3 py-2 rounded-lg border text-xs text-left cursor-pointer ${!coWorker ? "border-[var(--primary)] bg-[var(--primary-light)] font-semibold" : "border-[var(--border)]"}`}>
-                  Project<span className="block font-normal text-[10px] text-[var(--text-muted)]">You set the budget</span>
-                </button>
-                <button type="button" disabled={loading} onClick={() => setCoWorker(true)}
-                  className={`px-3 py-2 rounded-lg border text-xs text-left cursor-pointer ${coWorker ? "border-[var(--primary)] bg-[var(--primary-light)] font-semibold" : "border-[var(--border)]"}`}>
-                  Co-worker for a day<span className="block font-normal text-[10px] text-[var(--text-muted)]">Fixed ₹{COWORKER_DAY_RATE.toLocaleString("en-IN")}/day</span>
-                </button>
-              </div>
-            </div>
             {coWorker ? (
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Days</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{fromCoWorker ? "Co-worker for a day (fixed price)" : "Days"}</label>
+              {fromCoWorker ? (
+                <p className="text-sm text-[var(--text-primary)]">Total: <span className="font-bold">₹{budget.toLocaleString("en-IN")}</span></p>
+              ) : (
               <div className="flex items-center gap-3">
                 <button type="button" disabled={loading || days <= 1} onClick={() => setDays((d) => Math.max(1, d - 1))}
                   className="w-8 h-8 rounded-lg border border-[var(--border)] cursor-pointer disabled:opacity-40">−</button>
@@ -118,6 +111,7 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
                   className="w-8 h-8 rounded-lg border border-[var(--border)] cursor-pointer disabled:opacity-40">+</button>
                 <span className="text-sm text-[var(--text-primary)]">Total: <span className="font-bold">₹{budget.toLocaleString("en-IN")}</span></span>
               </div>
+              )}
               <p className="text-[10px] text-[var(--text-muted)] mt-1.5 p-2 bg-blue-50 rounded border border-blue-100">
                 25% advance: <span className="font-bold text-[var(--primary)]">₹{(budget * 0.25).toLocaleString("en-IN")}</span>
               </p>

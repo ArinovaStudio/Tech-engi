@@ -27,6 +27,8 @@ export default function ProjectDetailsPage() {
   const [dots, setDots] = useState("");
   const [search, setSearch] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  // Phones show one column at a time (tabs); md and up show the full board.
+  const [mobileColumn, setMobileColumn] = useState("ALL_USERS");
   const hasRunAi = useRef(false);
   const [inviting, setInviting] = useState(false)
   const [filters, setFilters] = useState({
@@ -130,6 +132,15 @@ export default function ProjectDetailsPage() {
 
     return [];
   };
+
+  const getColumnCount = (columnId: string) =>
+    columnId === "ALL_USERS"
+      ? engineers.filter(
+          (engineer) =>
+            engineer.engineerProfile &&
+            !invitations.some((inv) => inv.engineerId === engineer.engineerProfile.id)
+        ).length
+      : getInvitationsByStatus(columnId).length;
 
   const prevStatuses = useRef<Record<string, string> | null>(null);
 
@@ -1089,7 +1100,7 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
     //   </div>
     // </DashboardShell>
 
-    <div className="p-6 h-full overflow-hidden">
+    <div className="p-3 sm:p-6 h-full overflow-hidden">
       <div className=" relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#f7f5f5] dark:bg-card rounded-2xl p-4 md:p-5">
 
         {/* PAGE TITLE */}
@@ -1137,9 +1148,9 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
         )}
 
         {/* BACK BUTTON */}
-        <div className="flex gap-5 items-center">
-          <div className="flex items-center gap-2 flex-1">
-            <div className="w-full max-w-md">
+        <div className="flex flex-wrap sm:flex-nowrap gap-3 sm:gap-5 items-center w-full sm:w-auto min-w-0">
+          <div className="flex items-center gap-2 flex-1 w-full sm:w-auto min-w-0">
+            <div className="w-full min-w-0 max-w-md">
 
               <input
                 type="text"
@@ -1152,7 +1163,7 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
 
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-3 shrink-0">
 
               <button
                 onClick={() => setShowFilters(true)}
@@ -1194,14 +1205,39 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-4 gap-6 h-screen mt-2 p-4 bg-[#f8f6f6] dark:bg-[var(--bg)] rounded-2xl">
+      {/* MOBILE COLUMN TABS */}
+      <div className="md:hidden grid grid-cols-4 gap-2 mt-2" role="tablist" aria-label="Invitation columns">
+        {columns.map((column) => (
+          <button
+            key={column.id}
+            type="button"
+            role="tab"
+            aria-selected={mobileColumn === column.id}
+            onClick={() => setMobileColumn(column.id)}
+            className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11px] font-semibold transition-colors ${
+              mobileColumn === column.id
+                ? "border-[var(--primary)] bg-white dark:bg-card"
+                : "border-[var(--border)] bg-[#f7f5f5] dark:bg-[var(--bg)]"
+            }`}
+            style={{ color: "var(--text-primary)" }}
+          >
+            <column.icon className="w-4 h-4" />
+            <span className="truncate max-w-full">{column.title}</span>
+            <span className="text-[10px] font-medium" style={{ color: "var(--text-muted)" }}>
+              {getColumnCount(column.id)}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 h-[calc(100dvh-16rem)] md:h-screen mt-2 p-2 sm:p-4 bg-[#f8f6f6] dark:bg-[var(--bg)] rounded-2xl">
         {columns.map((column) => (
           <div
             key={column.id}
-            className="flex flex-col h-full min-w-0 overflow-hidden"
+            className={`${mobileColumn === column.id ? "flex" : "hidden"} md:flex flex-col h-full min-w-0 overflow-hidden`}
           >
-            {/* HEADER */}
-            <div className="sticky top-0 z-10 flex items-center justify-between rounded-xl mb-4 p-3 bg-white border-b border-[var(--border)] dark:bg-card">
+            {/* HEADER (phones use the tabs above) */}
+            <div className="hidden md:flex sticky top-0 z-10 items-center justify-between rounded-xl mb-4 p-3 bg-white border-b border-[var(--border)] dark:bg-card">
               <div className="flex items-center gap-2">
                 <div
                   className={`
@@ -1515,7 +1551,8 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
                         </h3>
 
                         <p
-                          className="text-[11px] font-medium"
+                          className="text-[11px] font-medium truncate"
+                          title={invitation.engineer?.user?.email}
                           style={{
                             color:
                               "var(--text-muted)",
@@ -1527,7 +1564,7 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
                         </p>
 
                         <div>
-                          <div className="mb-3">
+                          <div className="mb-3 flex flex-wrap gap-y-1">
                             {invitation.engineer?.skills
                               ?.slice(0, 3)
                               .map((skill: string, index: number) => (
@@ -1561,7 +1598,7 @@ const sortedUsers = [...filteredUsers].sort((a, b) => {
         <div
           className=" fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
           <div
-            className=" w-[500px] max-w-[95vw] bg-white rounded-2xl p-6 shadow-xl dark:bg-card">
+            className=" w-[500px] max-w-[95vw] max-h-[90dvh] overflow-y-auto bg-white rounded-2xl p-4 sm:p-6 shadow-xl dark:bg-card">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold">
                 Filters

@@ -8,6 +8,14 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { AUTH_ERROR } from "@/lib/auth-errors";
 
+/** Returns an error code when the selected login side does not match the account's role. */
+function loginRoleMismatch(accountRole: string, selected?: string | null) {
+  if (accountRole === "ADMIN") return null;
+  const chosen = selected === "ENGINEER" ? "ENGINEER" : "CLIENT";
+  if (accountRole === chosen) return null;
+  return accountRole === "ENGINEER" ? AUTH_ERROR.ROLE_MISMATCH_ENGINEER : AUTH_ERROR.ROLE_MISMATCH_CLIENT;
+}
+
 export const authOptions: NextAuthOptions = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   adapter: PrismaAdapter(prisma) as any,
@@ -34,7 +42,8 @@ export const authOptions: NextAuthOptions = {
       name: "Credentials",
       credentials: {
         email: { label: "Email", type: "email", placeholder: "you@example.com" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
+        role: { label: "Login as", type: "text" }
       },
       async authorize(credentials) {
         const email = credentials?.email?.trim().toLowerCase();
@@ -53,6 +62,12 @@ export const authOptions: NextAuthOptions = {
         if (user.password === null) throw new Error(AUTH_ERROR.NO_PASSWORD);
         const isPasswordValid = await bcrypt.compare(password, user.password);
         if (!isPasswordValid) throw new Error(AUTH_ERROR.WRONG_PASSWORD);
+
+        // The login toggle must match the account: engineers log in as engineers, clients as
+        // hiring clients. Admins can log in from either side. Checked after the password so the
+        // account type is never revealed to someone who does not know it.
+        const roleMismatch = loginRoleMismatch(user.role, credentials?.role);
+        if (roleMismatch) throw new Error(roleMismatch);
 
         // Only the fields the JWT needs. Never hand the password hash to NextAuth.
         return { id: user.id, email: user.email, name: user.name, image: user.image, role: user.role };
@@ -73,6 +88,12 @@ export const authOptions: NextAuthOptions = {
         if (existingUser) {
           if (existingUser.isSuspended) {
             throw new Error("Your account has been suspended.");
+          }
+          // Google/GitHub LOGIN must also respect the selected side (admins are exempt).
+          const cookieStore = await cookies();
+          if (cookieStore.get("oauth_mode")?.value === "login") {
+            const mismatch = loginRoleMismatch(existingUser.role, cookieStore.get("login_role")?.value);
+            if (mismatch) return `/login?error=${mismatch}&role=${existingUser.role === "ENGINEER" ? "engineer" : "client"}`;
           }
         }
         else {

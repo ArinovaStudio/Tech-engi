@@ -4,6 +4,7 @@ import { transporter } from "@/lib/email";
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+const PHONE_RE = /^\+?[0-9\s-]{10,20}$/;
 const MAX_HITS = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 const hits = new Map<string, number[]>();
@@ -77,27 +78,26 @@ export async function POST(request: NextRequest) {
 
   const data = body as Record<string, unknown>;
   const email = typeof data.email === "string" ? data.email.trim() : "";
-  const repo = typeof data.repo === "string" ? data.repo.trim() : "";
-  const brief = typeof data.brief === "string" ? data.brief.trim() : "";
+  const name = typeof data.name === "string" ? data.name.trim() : "";
+  const phone = typeof data.phone === "string" ? data.phone.trim() : "";
+  const phoneDigits = phone.replace(/\D/g, "");
   const mode = data.mode;
   const date = typeof data.date === "string" ? data.date : "";
-  const filesCount = data.filesCount;
 
   if (
     email.length > 254 ||
     !EMAIL_RE.test(email) ||
-    repo.length > 2048 ||
-    brief.length > 5000 ||
-    (repo && !isHttpUrl(repo)) ||
+    name.length < 2 ||
+    name.length > 100 ||
+    !PHONE_RE.test(phone) ||
+    phoneDigits.length < 10 ||
+    phoneDigits.length > 15 ||
     (mode !== "now" && mode !== "later") ||
     (mode === "later" && !isValidBookingDate(date)) ||
-    !Number.isInteger(filesCount) ||
-    (filesCount as number) < 0 ||
-    (filesCount as number) > 1000 ||
     data.agreed !== true
   ) {
     return NextResponse.json(
-      { success: false, message: "Please check your email and booking details." },
+      { success: false, message: "Please check your name, phone, email and booking details." },
       { status: 400 },
     );
   }
@@ -113,30 +113,20 @@ export async function POST(request: NextRequest) {
   }
 
   const bookingDate = mode === "later" ? date : "As soon as an engineer is available";
-  const briefHtml = escapeHtml(brief || "(No brief provided.)").replace(/\r?\n/g, "<br>");
-  const repoHtml = repo
-    ? `<a href="${escapeHtml(repo)}">${escapeHtml(repo)}</a>`
-    : "Not provided";
   const teamHtml = `
     <h2>New co-worker booking request</h2>
+    <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+    <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
     <p><strong>Email:</strong> ${escapeHtml(email)}</p>
     <p><strong>Booking:</strong> ${mode === "now" ? "Book now" : "Book ahead"}</p>
     <p><strong>Requested date:</strong> ${escapeHtml(bookingDate)}</p>
-    <p><strong>Repo or drive link:</strong> ${repoHtml}</p>
-    <p><strong>Selected local files:</strong> ${filesCount}</p>
-    <p><strong>Brief:</strong></p>
-    <p>${briefHtml}</p>
-    <p>Selected files remain in the sender's browser and were not uploaded or attached.</p>
   `;
   const receiptHtml = `
     <h2>We received your co-worker booking request</h2>
     <p>Thanks for reaching out. We have received your request and our team will follow up using this email address.</p>
     <p><strong>Booking:</strong> ${mode === "now" ? "Book now" : "Book ahead"}</p>
     <p><strong>Requested date:</strong> ${escapeHtml(bookingDate)}</p>
-    <p><strong>Repo or drive link:</strong> ${repoHtml}</p>
-    <p><strong>Your brief:</strong></p>
-    <p>${briefHtml}</p>
-    <p>This request is not a confirmed booking and no payment has been taken. Files selected on the page remain in your browser and were not uploaded.</p>
+    <p>This request is not a confirmed booking and no payment has been taken.</p>
   `;
 
   try {
@@ -149,13 +139,11 @@ export async function POST(request: NextRequest) {
         html: teamHtml,
         text: [
           "New co-worker booking request",
+          `Name: ${name}`,
+          `Phone: ${phone}`,
           `Email: ${email}`,
           `Booking: ${mode === "now" ? "Book now" : "Book ahead"}`,
           `Requested date: ${bookingDate}`,
-          `Repo or drive link: ${repo || "Not provided"}`,
-          `Selected local files: ${filesCount}`,
-          `Brief: ${brief || "(No brief provided.)"}`,
-          "Files remain in the sender's browser and were not uploaded or attached.",
         ].join("\n"),
       }),
       transporter.sendMail({
@@ -168,10 +156,7 @@ export async function POST(request: NextRequest) {
           "Our team will follow up using this email address.",
           `Booking: ${mode === "now" ? "Book now" : "Book ahead"}`,
           `Requested date: ${bookingDate}`,
-          `Repo or drive link: ${repo || "Not provided"}`,
-          `Your brief: ${brief || "(No brief provided.)"}`,
           "This request is not a confirmed booking and no payment has been taken.",
-          "Files selected on the page remain in your browser and were not uploaded.",
         ].join("\n"),
       }),
     ]);
@@ -183,14 +168,5 @@ export async function POST(request: NextRequest) {
       { success: false, message: "We could not send your request right now. Please try again later." },
       { status: 502 },
     );
-  }
-}
-
-function isHttpUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
   }
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSession } from "next-auth/react";
 import { saveCoWorkerDraft } from "@/lib/coworkerDraft";
-import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import styles from "./CoWorkerPage.module.css";
 
 type BookingMode = "now" | "later";
@@ -22,17 +22,6 @@ const KEEP_PRIVATE_ITEMS = [
   "Anything you are not allowed to share outside your company",
 ];
 
-const STARTERS = [
-  { label: "Fix bugs", text: "Fix the bugs I've listed." },
-  { label: "Review backlog", text: "Clear my review and PR backlog." },
-  { label: "Write tests", text: "Write tests for the untested modules." },
-  { label: "Finish a feature", text: "Finish the half-built feature and document it." },
-  { label: "Docs", text: "Write the docs and README nobody has time for." },
-];
-
-const BLOCKED_FILE = /(^|\/)\.env(?:\..*)?$|(^|\/)(?:id_rsa|.*\.(?:pem|key))$/i;
-const EXCLUDED_FOLDER = /(^|\/)(?:node_modules|venv|\.git)(\/|$)/i;
-const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const TOTAL_PRICE = 3480;
 const ADVANCE_PRICE = 870;
 const REMAINING_PRICE = TOTAL_PRICE - ADVANCE_PRICE;
@@ -57,19 +46,6 @@ function getNextWeekday(weekday: number) {
   return date;
 }
 
-function getFilePath(file: File) {
-  return (
-    (file as File & { webkitRelativePath?: string }).webkitRelativePath ||
-    file.name
-  );
-}
-
-function formatBytes(bytes: number) {
-  return bytes < 1024 * 1024
-    ? `${Math.round(bytes / 1024)} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function formatBookingDate(value: string) {
   return new Date(`${value}T12:00:00`).toLocaleDateString("en-IN", {
     weekday: "long",
@@ -79,15 +55,10 @@ function formatBookingDate(value: string) {
 }
 
 export default function CoWorkerIntake() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const folderInputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<BookingMode>("now");
   const [date, setDate] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [fileError, setFileError] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
-  const [repo, setRepo] = useState("");
-  const [brief, setBrief] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [bookingReady, setBookingReady] = useState(false);
@@ -98,62 +69,6 @@ export default function CoWorkerIntake() {
   const today = new Date();
   const minDate = toInputDate(addDays(today, 1));
   const maxDate = toInputDate(addDays(today, 90));
-
-  const addFiles = (selectedFiles: FileList | File[]) => {
-    setFileError("");
-    const skippedSensitive: string[] = [];
-    let skippedLarge = false;
-    const acceptedFiles = [...files];
-    let totalBytes = acceptedFiles.reduce((sum, file) => sum + file.size, 0);
-
-    Array.from(selectedFiles).forEach((file) => {
-      const path = getFilePath(file);
-      if (EXCLUDED_FOLDER.test(path)) return;
-      if (BLOCKED_FILE.test(path)) {
-        skippedSensitive.push(file.name);
-        return;
-      }
-      if (totalBytes + file.size > MAX_FILE_BYTES) {
-        skippedLarge = true;
-        return;
-      }
-      acceptedFiles.push(file);
-      totalBytes += file.size;
-    });
-
-    setFiles(acceptedFiles);
-    const messages = [];
-    if (skippedSensitive.length) {
-      messages.push(
-        `Skipped files that may contain secrets: ${skippedSensitive.join(", ")}.`,
-      );
-    }
-    if (skippedLarge) {
-      messages.push("The total file limit is 100 MB. Larger projects can use a repository or drive link.");
-    }
-    setFileError(messages.join(" "));
-  };
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) addFiles(event.target.files);
-    event.target.value = "";
-  };
-
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    if (event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
-  };
-
-  const toggleStarter = (text: string) => {
-    setBookingReady(false);
-    setBrief((current) => {
-      const lines = current.split("\n").filter(Boolean);
-      return lines.includes(text)
-        ? lines.filter((line) => line !== text).join("\n")
-        : [...lines, text].join("\n");
-    });
-  };
 
   // Where the person goes once the booking request is sent, based on the email they entered:
   //  - signed in as that email: engineer -> projects, client -> dashboard
@@ -217,12 +132,11 @@ export default function CoWorkerIntake() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name,
+          phone,
           email,
-          repo,
-          brief,
           mode,
           date,
-          filesCount: files.length,
           agreed,
         }),
       });
@@ -241,8 +155,7 @@ export default function CoWorkerIntake() {
           mode === "later" && date
             ? `Requested date: ${date}.`
             : "Start: as soon as an engineer is available.",
-          brief.trim(),
-          repo.trim() ? `Repo / drive link: ${repo.trim()}` : "",
+          `Contact: ${name.trim()}, ${phone.trim()}`,
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -341,146 +254,6 @@ export default function CoWorkerIntake() {
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className={styles.briefCard}>
-            <div className={styles.intakeCardHeading}>
-              <span className={`${styles.headingIcon} ${styles.briefIcon}`} aria-hidden="true">✎</span>
-              <div>
-                <h3>Start your brief now</h3>
-                <p>Add a few details to make your day count.</p>
-              </div>
-            </div>
-
-            <div
-              className={`${styles.dropZone} ${isDragging ? styles.dropZoneActive : ""}`}
-              onDragEnter={(event) => {
-                event.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragOver={(event) => event.preventDefault()}
-              onDragLeave={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                  setIsDragging(false);
-                }
-              }}
-              onDrop={handleDrop}
-            >
-              <span className={styles.uploadIcon} aria-hidden="true">↑</span>
-              <strong>Drop files or a folder here</strong>
-              <span className={styles.dropHint}>Or choose them from your device</span>
-              <div className={styles.uploadActions}>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  Add files
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={() => folderInputRef.current?.click()}
-                >
-                  Add a folder
-                </button>
-              </div>
-              <input
-                ref={fileInputRef}
-                className={styles.hiddenInput}
-                type="file"
-                multiple
-                onChange={handleFileChange}
-                aria-label="Add project files"
-              />
-              <input
-                ref={folderInputRef}
-                className={styles.hiddenInput}
-                type="file"
-                multiple
-                {...{ webkitdirectory: "", directory: "" }}
-                onChange={handleFileChange}
-                aria-label="Add a project folder"
-              />
-              {files.length > 0 && (
-                <ul className={styles.fileList} aria-label="Selected files">
-                  {files.map((file, index) => (
-                    <li
-                      key={`${getFilePath(file)}-${file.lastModified}-${index}`}
-                    >
-                      <span>
-                        <strong title={getFilePath(file)}>
-                          {getFilePath(file)}
-                        </strong>
-                        <small>{formatBytes(file.size)}</small>
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${file.name}`}
-                        onClick={() => {
-                          setFiles((current) =>
-                            current.filter((_, fileIndex) => fileIndex !== index),
-                          );
-                        }}
-                      >
-                        Remove
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {fileError && (
-                <p className={styles.fileError} role="alert">
-                  {fileError}
-                </p>
-              )}
-            </div>
-
-            <label className={styles.fieldLabel} htmlFor="co-worker-repo">
-              Repo or drive link <span>(optional)</span>
-            </label>
-            <input
-              className={styles.textInput}
-              id="co-worker-repo"
-              type="url"
-              placeholder="https://github.com/your-team/project"
-              autoComplete="url"
-              value={repo}
-              onChange={(event) => {
-                setRepo(event.target.value);
-                setBookingReady(false);
-              }}
-            />
-
-            <label className={styles.fieldLabel} htmlFor="co-worker-brief">
-              What should your co-worker do?
-            </label>
-            <textarea
-              className={styles.textarea}
-              id="co-worker-brief"
-              placeholder="Example: Fix the login timeout bug, add tests for the payment module, update the README."
-              value={brief}
-              onChange={(event) => {
-                setBrief(event.target.value);
-                setBookingReady(false);
-              }}
-            />
-            <div className={styles.starterGroup} aria-label="Quick brief starters">
-              {STARTERS.map((starter) => {
-                const pressed = brief.split("\n").includes(starter.text);
-                return (
-                  <button
-                    className={`${styles.starterChip} ${pressed ? styles.starterChipActive : ""}`}
-                    type="button"
-                    aria-pressed={pressed}
-                    key={starter.label}
-                    onClick={() => toggleStarter(starter.text)}
-                  >
-                    {starter.label}
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>
@@ -602,6 +375,42 @@ export default function CoWorkerIntake() {
                   </div>
                 </div>
               )}
+              <label className={styles.fieldLabel} htmlFor="co-worker-name">
+                Your name
+              </label>
+              <input
+                className={styles.textInput}
+                id="co-worker-name"
+                type="text"
+                placeholder="Your full name"
+                autoComplete="name"
+                required
+                maxLength={100}
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setBookingReady(false);
+                }}
+              />
+              <label className={styles.fieldLabel} htmlFor="co-worker-phone">
+                Phone number
+              </label>
+              <input
+                className={styles.textInput}
+                id="co-worker-phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="+91 98765 43210"
+                autoComplete="tel"
+                required
+                pattern="[+]?[0-9\s\-]{10,16}"
+                title="Enter a valid phone number (10-15 digits)"
+                value={phone}
+                onChange={(event) => {
+                  setPhone(event.target.value);
+                  setBookingReady(false);
+                }}
+              />
               <label className={styles.fieldLabel} htmlFor="co-worker-email">
                 Your email
               </label>

@@ -1,6 +1,7 @@
 "use client";
 
-import { COWORKER_DAY_RATE } from "@/lib/coworker";
+import { COWORKER_DAY_RATE, COWORKER_MAX_DAYS, coWorkerBudget } from "@/lib/coworker";
+import { JobTypeSelector, type JobType } from "./JobTypeSelector";
 import React, { useCallback, useState } from "react";
 import { Plus, AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -18,7 +19,12 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
   const router = useRouter();
   const { processPayment, loading: isPaying } = usePayment();
   
-  const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: initial ? String(COWORKER_DAY_RATE) : "", startDate: "", endDate: "" });
+  const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: "", startDate: "", endDate: "" });
+  // Coming from the /co-worker booking locks the job type to "Co-worker for a day" (1 day, fixed price).
+  const jobTypeLocked = !!initial;
+  const [jobType, setJobType] = useState<JobType>(initial ? "COWORKER" : "PROJECT");
+  const [days, setDays] = useState(1);
+  const isCoWorker = jobType === "COWORKER";
   const [instruments, setInstruments] = useState<string[]>([]);
   const [instrInput, setInstrInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,8 +53,8 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
     }
   };
 
-  // A project started from the /co-worker booking has a fixed price the client cannot change.
-  const priceLocked = !!initial;
+  // Co-worker for a day always has a fixed price the client cannot type in.
+  const effectiveBudget = isCoWorker ? coWorkerBudget(jobTypeLocked ? 1 : days) : Number(form.budget);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +64,7 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
     try {
       if (form.title.length < 5) { setError("Title must be at least 5 characters"); setLoading(false); return; }
       if (form.description.length < 20) { setError("Description must be at least 20 characters"); setLoading(false); return; }
-      if (!Number.isFinite(Number(form.budget)) || Number(form.budget) < MIN_PROJECT_BUDGET) {
+      if (!Number.isFinite(effectiveBudget) || effectiveBudget < MIN_PROJECT_BUDGET) {
         setError("Budget must be at least ₹2,000");
         setLoading(false);
         return;
@@ -69,9 +75,9 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: form.title, description: form.description, budget: priceLocked ? COWORKER_DAY_RATE : Number(form.budget),
+          title: form.title, description: form.description, budget: effectiveBudget,
           instruments, startDate: form.startDate || undefined, endDate: form.endDate || undefined,
-          isCoWorker: !!initial,
+          isCoWorker,
         }),
       });
 
@@ -117,9 +123,9 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
   };
 
   const inputCls = "w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-[var(--primary)] bg-[var(--input-bg)] text-[var(--text-primary)]";
-  const budgetAmount = form.budget ? Number(form.budget) : 0;
+  const budgetAmount = isCoWorker ? effectiveBudget : form.budget ? Number(form.budget) : 0;
   const isBudgetBelowMinimum =
-    form.budget !== "" &&
+    !isCoWorker && form.budget !== "" &&
     (!Number.isFinite(budgetAmount) || budgetAmount < MIN_PROJECT_BUDGET);
   const advanceAmount = (budgetAmount * 0.25).toFixed(0);
 
@@ -147,13 +153,24 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
               <textarea className={`${inputCls} resize-none`} rows={3} placeholder="Describe your project (min 20 chars)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={500} disabled={loading || isPaying} required />
             </div>
 
+            <JobTypeSelector value={jobType} onChange={setJobType} locked={jobTypeLocked} disabled={loading || isPaying} />
+
             <div>
-              <label className="block text-xs font-medium  text-[var(--text-secondary)] mb-1">{priceLocked ? "Co-worker for a day (fixed price)" : "Budget (₹) *"}</label>
-              {priceLocked ? (
-                <div className={`${inputCls} flex items-center justify-between cursor-not-allowed opacity-80`} aria-readonly="true">
-                  <span className="font-semibold">₹{COWORKER_DAY_RATE.toLocaleString("en-IN")}</span>
-                  <span className="text-[10px] text-[var(--text-muted)]">Fixed, cannot be changed</span>
-                </div>
+              <label className="block text-xs font-medium  text-[var(--text-secondary)] mb-1">{isCoWorker ? "Co-worker for a day (fixed price)" : "Budget (₹) *"}</label>
+              {isCoWorker ? (
+                jobTypeLocked ? (
+                  <div className={`${inputCls} flex items-center justify-between cursor-not-allowed opacity-80`} aria-readonly="true">
+                    <span className="font-semibold">₹{COWORKER_DAY_RATE.toLocaleString("en-IN")}</span>
+                    <span className="text-[10px] text-[var(--text-muted)]">Fixed, cannot be changed</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <button type="button" disabled={loading || isPaying || days <= 1} onClick={() => setDays((d) => Math.max(1, d - 1))} className="w-8 h-8 rounded-lg border border-[var(--border)] cursor-pointer disabled:opacity-40">−</button>
+                    <span className="text-sm font-semibold w-6 text-center">{days}</span>
+                    <button type="button" disabled={loading || isPaying || days >= COWORKER_MAX_DAYS} onClick={() => setDays((d) => Math.min(COWORKER_MAX_DAYS, d + 1))} className="w-8 h-8 rounded-lg border border-[var(--border)] cursor-pointer disabled:opacity-40">+</button>
+                    <span className="text-sm text-[var(--text-primary)]">{days === 1 ? "day" : "days"} · Total: <span className="font-bold">₹{effectiveBudget.toLocaleString("en-IN")}</span></span>
+                  </div>
+                )
               ) : (
               <input type="number" className={inputCls} placeholder="Min ₹2,000" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} min={MIN_PROJECT_BUDGET} disabled={loading || isPaying} required />
               )}
@@ -223,7 +240,7 @@ export function CreateProjectModal({ onClose, onCreated, user, initial }: { onCl
 
             <div className="flex gap-3 pt-2">
               <button type="button" onClick={onClose} disabled={loading || isPaying} className="flex-1 px-4 py-2 border border-[var(--border)] rounded-lg text-sm  text-[var(--text-secondary)] hover:bg-[var(--bg)] disabled:opacity-50">Cancel</button>
-              <button type="submit" disabled={loading || isPaying || !form.title.trim() || !form.description.trim() || !form.budget || isBudgetBelowMinimum} className="flex-1 px-4 py-2 text-white rounded-lg text-sm  font-semibold disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: "var(--primary)" }}>
+              <button type="submit" disabled={loading || isPaying || !form.title.trim() || !form.description.trim() || (!isCoWorker && !form.budget) || isBudgetBelowMinimum} className="flex-1 px-4 py-2 text-white rounded-lg text-sm  font-semibold disabled:opacity-50 flex items-center justify-center gap-2" style={{ background: "var(--primary)" }}>
                 {(loading || isPaying) ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                 {isPaying ? "Processing..." : "Create & Pay"}
               </button>

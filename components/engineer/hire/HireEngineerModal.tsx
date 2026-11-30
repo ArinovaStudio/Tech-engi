@@ -4,25 +4,25 @@ import React, { useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { todayLocalString } from "@/lib/projectDates";
-import { COWORKER_DAY_RATE, COWORKER_MAX_DAYS, coWorkerBudget } from "@/lib/coworker";
+import { COWORKER_MAX_DAYS, coWorkerBudget } from "@/lib/coworker";
+import { JobTypeSelector, type JobType } from "@/components/project/JobTypeSelector";
 
 const MIN_BUDGET = 2000;
 
 export function HireEngineerModal({ onClose, initial }: { onClose: () => void; initial?: { title: string; description: string; budget: number } }) {
   const router = useRouter();
   const [form, setForm] = useState({ title: initial?.title ?? "", description: initial?.description ?? "", budget: initial ? String(initial.budget) : "", startDate: "", endDate: "" });
-  // Normal "Hire an Engineer" is always a regular project (you set the budget).
-  // Co-worker for a day only comes from the /co-worker booking, so the two flows stay separate.
-  const coWorker = !!initial;
-  // Coming from the /co-worker booking: always a single co-worker day at the fixed rate, nothing to choose.
+  // Coming from the /co-worker booking locks the job type to "Co-worker for a day" (1 day, fixed rate).
   const fromCoWorker = !!initial;
+  const [jobType, setJobType] = useState<JobType>(initial ? "COWORKER" : "PROJECT");
+  const coWorker = jobType === "COWORKER";
   const [days, setDays] = useState(1);
   const [instruments, setInstruments] = useState<string[]>([]);
   const [instrInput, setInstrInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const budget = coWorker ? coWorkerBudget(days) : Number(form.budget) || 0;
+  const budget = coWorker ? coWorkerBudget(fromCoWorker ? 1 : days) : Number(form.budget) || 0;
   const inputCls =
     "w-full px-3 py-2 border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-[var(--primary)] bg-[var(--input-bg)] text-[var(--text-primary)]";
 
@@ -97,9 +97,10 @@ export function HireEngineerModal({ onClose, initial }: { onClose: () => void; i
               <textarea className={`${inputCls} resize-none`} rows={3} maxLength={500} placeholder="Describe the work (min 20 chars)"
                 value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} disabled={loading} required />
             </div>
+            <JobTypeSelector value={jobType} onChange={setJobType} locked={fromCoWorker} disabled={loading} />
             {coWorker ? (
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{fromCoWorker ? "Co-worker for a day (fixed price)" : "Days"}</label>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">{fromCoWorker ? "Co-worker for a day (fixed price)" : "Co-worker days"}</label>
               {fromCoWorker ? (
                 <p className="text-sm text-[var(--text-primary)]">Total: <span className="font-bold">₹{budget.toLocaleString("en-IN")}</span></p>
               ) : (

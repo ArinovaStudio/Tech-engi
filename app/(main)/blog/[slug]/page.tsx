@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo, use } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -10,7 +9,6 @@ import {
   Calendar,
   User,
   Sparkles,
-  Info,
   AlertCircle,
   ListCollapse,
   ChevronDown,
@@ -26,7 +24,11 @@ import CtaSection from "@/components/saas/CtaSection";
 import { figtree } from "@/components/saas/fonts";
 
 import type { SanityPost } from "@/sanity/lib/queries";
-import { urlForImage } from "@/sanity/lib/image";
+import { getSanityImageUrl } from "@/sanity/lib/image";
+import {
+  BlogImagePlaceholder,
+  FallbackImage,
+} from "@/components/sanity/BlogImageFallback";
 import { PortableTextRenderer } from "@/components/sanity/PortableTextRenderer";
 
 interface BlockItem {
@@ -317,13 +319,19 @@ export default function DynamicBlogSlugPage(props: {
   }, [post?.publishedAt]);
 
   const mainImageUrl = useMemo(() => {
-    if (!post?.mainImage) return null;
-    return urlForImage(post.mainImage)?.width(1600).height(900).fit("crop").url();
+    return getSanityImageUrl(post?.mainImage, {
+      width: 1600,
+      height: 900,
+      fit: "crop",
+    });
   }, [post?.mainImage]);
 
   const authorImageUrl = useMemo(() => {
-    if (!post?.author?.image) return null;
-    return urlForImage(post.author.image)?.width(120).height(120).fit("crop").url();
+    return getSanityImageUrl(post?.author?.image, {
+      width: 120,
+      height: 120,
+      fit: "crop",
+    });
   }, [post?.author?.image]);
 
   const postJsonLd = useMemo(() => {
@@ -492,7 +500,7 @@ export default function DynamicBlogSlugPage(props: {
         {!loading && post && (
           <>
             {/* Hero Header */}
-            <section className="relative dot-grid pt-12 pb-14 sm:pt-16 sm:pb-20">
+            <section className="relative dot-grid pt-10 pb-8 sm:pt-14 sm:pb-10">
               <div className="section-glow" />
 
               <div className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
@@ -548,20 +556,18 @@ export default function DynamicBlogSlugPage(props: {
                   {/* Meta bar: Author, Date, Read time */}
                   <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-saas-line/80 pt-6 text-xs text-saas-tx">
                     <div className="flex items-center gap-3">
-                      {authorImageUrl ? (
-                        <div className="relative h-9 w-9 overflow-hidden rounded-full border border-saas-line shadow-sm">
-                          <Image
-                            src={authorImageUrl}
-                            alt={post.author?.name || "Author"}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      ) : (
-                        <div className="grid h-9 w-9 place-items-center rounded-full bg-saas-icon-bg text-saas-accent">
-                          <User size={16} />
-                        </div>
-                      )}
+                      <FallbackImage
+                        src={authorImageUrl}
+                        alt={post.author?.name || "Author"}
+                        width={36}
+                        height={36}
+                        className="h-9 w-9 shrink-0 rounded-full border border-saas-line object-cover shadow-sm"
+                        fallback={
+                          <div className="grid h-9 w-9 place-items-center rounded-full bg-saas-icon-bg text-saas-accent">
+                            <User size={16} />
+                          </div>
+                        }
+                      />
                       <div>
                         <p className="font-semibold text-saas-ink">
                           {post.author?.name || "Tech Engi Editor"}
@@ -599,19 +605,29 @@ export default function DynamicBlogSlugPage(props: {
             {/* Content & Sticky TOC */}
             <section className="pt-2 pb-24">
               <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-                {/* Cover Image */}
-                {mainImageUrl && (
-                  <figure className="relative mb-14 aspect-[16/9] w-full overflow-hidden rounded-saas-4xl border border-saas-line/80 shadow-saas-panel">
-                    <Image
-                      src={mainImageUrl}
-                      alt={post.mainImage?.alt || post.title}
-                      fill
-                      priority
-                      className="object-cover"
-                      sizes="(max-width: 1200px) 100vw, 1150px"
-                    />
-                  </figure>
-                )}
+                {/* Cover Image (falls back to text placeholder if missing or failed to load) */}
+                <figure className="relative mb-10 sm:mb-12 h-[210px] sm:h-[290px] lg:h-[360px] w-full overflow-hidden rounded-3xl sm:rounded-saas-4xl border border-saas-line/80 bg-white shadow-saas-panel">
+                  <FallbackImage
+                    src={mainImageUrl}
+                    alt={post.mainImage?.alt || post.title}
+                    fill
+                    priority
+                    className="object-cover"
+                    sizes="(max-width: 1200px) 100vw, 1150px"
+                    fallback={
+                      <BlogImagePlaceholder
+                        variant="hero"
+                        title={post.title}
+                        category={post.categories?.[0]?.title}
+                        subtitle={
+                          post.mainImage?.alt && post.mainImage.alt !== post.title
+                            ? post.mainImage.alt
+                            : post.description
+                        }
+                      />
+                    }
+                  />
+                </figure>
 
                 <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_270px] lg:gap-16 items-start">
                   <article className="min-w-0">
@@ -695,20 +711,18 @@ export default function DynamicBlogSlugPage(props: {
                     {/* Author Footer Card */}
                     {post.author && (
                       <div className="surface mt-16 flex flex-col sm:flex-row items-center gap-6 rounded-3xl border border-saas-line bg-white/80 p-7 sm:p-8 shadow-sm backdrop-blur-md">
-                        {authorImageUrl ? (
-                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-saas-line shadow-sm">
-                            <Image
-                              src={authorImageUrl}
-                              alt={post.author.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                        ) : (
-                          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-saas-icon-bg text-saas-accent">
-                            <User size={26} />
-                          </div>
-                        )}
+                        <FallbackImage
+                          src={authorImageUrl}
+                          alt={post.author.name}
+                          width={64}
+                          height={64}
+                          className="h-16 w-16 shrink-0 rounded-full border border-saas-line object-cover shadow-sm"
+                          fallback={
+                            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-saas-icon-bg text-saas-accent">
+                              <User size={26} />
+                            </div>
+                          }
+                        />
                         <div className="min-w-0 flex-1 text-center sm:text-left">
                           <h4 className="text-lg font-bold text-saas-ink">
                             Written by {post.author.name}

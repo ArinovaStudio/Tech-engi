@@ -199,14 +199,14 @@ export default function BlogListing({ posts }: BlogListingProps) {
           <>
             {/* Featured Post (Big banner showing the latest blog only) */}
             {showBigBanner && latestPost && (
-              <div className="mb-14">
+              <div className="mb-12">
                 <Link
                   href={latestPost.href}
-                  className="card group grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 cursor-pointer shadow-saas-card hover:shadow-saas-card-hover"
+                  className="card group grid items-center gap-6 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 !p-5 sm:!p-8 lg:!p-9 cursor-pointer shadow-saas-card hover:shadow-saas-card-hover"
                 >
                   <div className="flex flex-col">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-saas-icon-bg px-3.5 py-1 text-xs font-semibold text-saas-accent shadow-2xs">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-saas-icon-bg px-3 py-1 text-xs font-semibold text-saas-accent shadow-2xs">
                         <Sparkles size={12} />
                         Latest Guide
                       </span>
@@ -217,15 +217,15 @@ export default function BlogListing({ posts }: BlogListingProps) {
                       )}
                     </div>
 
-                    <h2 className="mt-5 text-2xl font-bold leading-[1.18] tracking-tight text-saas-ink transition-colors group-hover:text-saas-accent sm:text-3xl lg:text-[32px]">
+                    <h2 className="mt-4 text-xl font-bold leading-[1.2] tracking-tight text-saas-ink transition-colors group-hover:text-saas-accent sm:text-2xl lg:text-[28px]">
                       {latestPost.title}
                     </h2>
 
-                    <p className="mt-4 text-[15px] leading-relaxed text-saas-tx line-clamp-3">
+                    <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-saas-tx line-clamp-3">
                       {latestPost.description}
                     </p>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-saas-mut">
+                    <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-saas-mut">
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar size={13} className="text-saas-accent" />
                         <time dateTime={latestPost.date}>{latestPost.dateLabel}</time>
@@ -236,7 +236,7 @@ export default function BlogListing({ posts }: BlogListingProps) {
                       </span>
                     </div>
 
-                    <div className="mt-8">
+                    <div className="mt-6">
                       <span className="btn inline-flex items-center gap-2 text-sm shadow-saas-btn">
                         Read the article
                         <ArrowRight size={16} />
@@ -245,7 +245,7 @@ export default function BlogListing({ posts }: BlogListingProps) {
                   </div>
 
                   <div className="relative">
-                    <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-white to-saas-bg border border-saas-line/80 p-6 shadow-sm">
+                    <div className="relative flex aspect-[16/10] lg:aspect-[16/11] w-full items-center justify-center overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#fffdf7] via-white to-[#eef4ff] border border-blue-100/90 p-3 sm:p-4 shadow-sm transition-transform duration-300 group-hover:scale-[1.01]">
                       {latestPost.visual}
                     </div>
                   </div>
@@ -272,10 +272,10 @@ export default function BlogListing({ posts }: BlogListingProps) {
                     <Link
                       key={post.href}
                       href={post.href}
-                      className="card group flex h-full flex-col overflow-hidden p-6 sm:p-7 cursor-pointer"
+                      className="card group flex h-full flex-col overflow-hidden !p-5 sm:!p-6 cursor-pointer"
                     >
                       {/* Visual Header */}
-                      <div className="flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-saas-bg to-white border border-saas-line/60 p-4 transition-transform duration-300 group-hover:scale-[1.02]">
+                      <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-saas-bg to-white border border-saas-line/60 p-3 transition-transform duration-300 group-hover:scale-[1.02]">
                         {post.visual}
                       </div>
 

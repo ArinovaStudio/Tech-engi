@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   BadgeCheck,
   Check,
   FileSignature,
   Flag,
   Lock,
-  Newspaper,
   ShieldAlert,
   Sparkles,
   TrendingDown,
@@ -20,7 +18,11 @@ import { figtree } from "@/components/saas/fonts";
 
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { POSTS_QUERY, type SanityPost } from "@/sanity/lib/queries";
-import { urlForImage } from "@/sanity/lib/image";
+import { getSanityImageUrl } from "@/sanity/lib/image";
+import {
+  BlogImagePlaceholder,
+  FallbackImage,
+} from "@/components/sanity/BlogImageFallback";
 import BlogListing, { type BlogPostItem } from "./BlogListing";
 
 /* ===============================================================
@@ -166,42 +168,6 @@ const staticPosts: Post[] = [
 ];
 
 /* ===============================================================
-   FALLBACK VISUAL FOR SANITY POSTS (Platform SaaS Theme)
-=============================================================== */
-
-function SanityDefaultCover({
-  title,
-  categories,
-}: {
-  title: string;
-  categories?: { title: string; slug: string }[];
-}) {
-  return (
-    <div className="relative flex h-full w-full flex-col justify-between rounded-2xl bg-gradient-to-br from-saas-nav via-[#1e2a52] to-saas-accent p-6 text-white shadow-inner">
-      <div className="flex items-center justify-between">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white backdrop-blur-md">
-          <Newspaper size={18} />
-        </span>
-        {categories && categories[0] && (
-          <span className="rounded-full bg-saas-accent px-3 py-1 text-[11px] font-semibold text-white">
-            {categories[0].title}
-          </span>
-        )}
-      </div>
-      <div>
-        <p className="line-clamp-2 text-[15px] font-bold leading-snug text-white">
-          {title}
-        </p>
-        <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-white/75">
-          <Sparkles size={11} className="text-amber-300" />
-          Tech Engi Engineering
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/* ===============================================================
    PAGE COMPONENT
 =============================================================== */
 
@@ -224,9 +190,11 @@ export default async function BlogIndexPage() {
         })
       : "Recently published";
 
-    const imageUrl = sp.mainImage
-      ? urlForImage(sp.mainImage)?.width(800).height(500).fit("crop").url()
-      : null;
+    const imageUrl = getSanityImageUrl(sp.mainImage, {
+      width: 800,
+      height: 500,
+      fit: "crop",
+    });
 
     const categoryTitle =
       sp.categories && sp.categories[0]
@@ -240,6 +208,17 @@ export default async function BlogIndexPage() {
       .replace(/\/+$/, "")
       .replace(/\s+/g, "-");
 
+    const placeholderFallback =
+      cleanSlug === "developer-left-unfinished-project" ? (
+        <UnfinishedCover />
+      ) : (
+        <BlogImagePlaceholder
+          title={sp.title}
+          category={sp.categories?.[0]?.title}
+          variant="card"
+        />
+      );
+
     return {
       title: sp.title,
       description: sp.description,
@@ -250,18 +229,17 @@ export default async function BlogIndexPage() {
       category: categoryTitle,
       visual: imageUrl ? (
         <div className="relative h-full w-full overflow-hidden rounded-2xl">
-          <Image
+          <FallbackImage
             src={imageUrl}
             alt={sp.mainImage?.alt || sp.title}
             fill
             className="object-cover transition duration-300 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, 400px"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 550px"
+            fallback={placeholderFallback}
           />
         </div>
-      ) : cleanSlug === "developer-left-unfinished-project" ? (
-        <UnfinishedCover />
       ) : (
-        <SanityDefaultCover title={sp.title} categories={sp.categories} />
+        placeholderFallback
       ),
     };
   });

@@ -1,11 +1,16 @@
+"use client";
+
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   PortableText,
   type PortableTextComponents,
 } from "@portabletext/react";
-import { urlForImage } from "@/sanity/lib/image";
+import { getSanityImageUrl } from "@/sanity/lib/image";
+import {
+  BlogImagePlaceholder,
+  FallbackImage,
+} from "@/components/sanity/BlogImageFallback";
 import {
   Info,
   AlertTriangle,
@@ -30,21 +35,32 @@ function getBlockText(value: unknown): string {
 const components: PortableTextComponents = {
   types: {
     image: ({ value }) => {
-      const imageUrl = urlForImage(value)?.width(1400).fit("max").url();
-      if (!imageUrl) return null;
+      const imageUrl = getSanityImageUrl(value, { width: 1400, fit: "max" });
+      const altText = value?.alt || "Tech Engi Blog illustration";
 
       return (
         <figure className="my-10 overflow-hidden rounded-saas-4xl border border-saas-line/80 bg-white/80 p-3 shadow-saas-panel backdrop-blur-md">
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl">
-            <Image
+            <FallbackImage
               src={imageUrl}
-              alt={value.alt || "Tech Engi Blog illustration"}
+              alt={altText}
               fill
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 860px"
+              fallback={
+                <BlogImagePlaceholder
+                  variant="inline"
+                  title={value?.alt || value?.caption || "Illustration unavailable"}
+                  subtitle={
+                    value?.caption && value?.alt && value.caption !== value.alt
+                      ? value.caption
+                      : "Image placeholder"
+                  }
+                />
+              }
             />
           </div>
-          {value.caption && (
+          {value?.caption && (
             <figcaption className="px-3 pt-3 pb-1 text-center text-xs text-saas-mut">
               {value.caption}
             </figcaption>

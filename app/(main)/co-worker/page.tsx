@@ -25,6 +25,7 @@ import CoWorkerIntake from "./CoWorkerIntake";
 import SituationPicker from "./SituationPicker";
 import TalkToUs from "./TalkToUs";
 import styles from "./CoWorkerPage.module.css";
+import WhatTokeep from "./WhatTokeep";
 
 export const metadata: Metadata = {
   title: "Co-worker for 12 Hours",
@@ -280,7 +281,8 @@ export default function CoWorkerPage() {
             ))}
           </ol>
         </section>
-
+        
+        <WhatTokeep />
         <CoWorkerIntake />
 
         <section className={styles.whySection} aria-label="Talk to us before you book">

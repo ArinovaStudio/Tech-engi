@@ -21,6 +21,7 @@ import Footer from "@/components/saas/Footer";
 import SaasFilters from "@/components/saas/SaasFilters";
 import SmoothScroll from "@/components/saas/SmoothScroll";
 import ScrollAnimations from "@/components/saas/ScrollAnimations";
+import QuickPostPopup from "@/components/saas/QuickPostPopup";
 import { figtree } from "@/components/saas/fonts";
 
 export default function SaasLanding() {
@@ -56,6 +57,7 @@ export default function SaasLanding() {
         <Footer />
       </SmoothScroll>
       <ScrollAnimations />
+      <QuickPostPopup />
     </div>
   );
 }

@@ -6,15 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/admin",
-          "/admin/",
-          "/client",
-          "/client/",
-          "/engineer",
-          "/engineer/",
-          "/api/",
-        ],
       },
     ],
     sitemap: "https://techengi.in/sitemap.xml",

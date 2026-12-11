@@ -148,11 +148,11 @@ export const WS_MODULES = [
 ] as const;
 
 export const COVER = [
-  { t: "Code & software", d: "Bugs, half-finished builds, broken APIs, new products." },
-  { t: "Mechanical design", d: "CAD, enclosures, DFM reviews, drawings." },
-  { t: "Product design & PCB", d: "Industrial design, prototyping, PCB layout." },
-  { t: "Custom business software", d: "Built to fit, and you own it outright." },
-  { t: "Student & capstone projects", d: "Reviews and clear explanations for your viva." },
+  { t: "Code & software", d: "Bugs, half-finished builds, broken APIs, new products.", href: "/start?category=software" },
+  { t: "Mechanical design", d: "CAD, enclosures, DFM reviews, drawings.", href: "/start?category=hardware" },
+  { t: "Product design & PCB", d: "Industrial design, prototyping, PCB layout.", href: "/start?category=design" },
+  { t: "Custom business software", d: "Built to fit, and you own it outright.", href: "/start?category=software" },
+  { t: "Student & capstone projects", d: "Reviews and clear explanations for your viva.", href: "/start?category=software&mode=review" },
 ];
 
 export const PROTECTION = [

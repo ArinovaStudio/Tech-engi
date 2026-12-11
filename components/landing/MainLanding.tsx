@@ -10,6 +10,7 @@ import Workspace from "./Workspace";
 import { COVER, DIFF, LINKS, PROOF } from "@/lib/content";
 import "@/app/style.css";
 import QuickPostPopup from "../saas/QuickPostPopup";
+import Link from "next/link";
 
 // Statically rendered at build time: served as plain HTML from the edge/CDN.
 export const dynamic = "force-static";
@@ -56,17 +57,17 @@ function WhatWeCover() {
         <SectionHead tag="// 07 what we cover" title="Software, hardware and everything between." />
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-[#EEF0F6] sm:grid-cols-2 lg:grid-cols-3">
           {COVER.map((c) => (
-            <div key={c.t} className="bg-white p-5">
+            <Link href={c.href} key={c.t} className="bg-white p-5 cursor-pointer">
               <b>{c.t}</b>
               <br />
               <span className="text-[0.92rem] text-ink-mute">{c.d}</span>
-            </div>
+            </Link>
           ))}
-          <div className="bg-navy p-5 text-white">
+          <Link href={"/start"} className="bg-navy p-5 text-white cursor-pointer">
             <b className="text-gold">Not sure which one?</b>
             <br />
             <span className="text-[0.92rem] text-[#C9CEE6]">Nashedi AI shapes your brief before anyone quotes.</span>
-          </div>
+          </Link>
         </div>
       </div>
     </section>

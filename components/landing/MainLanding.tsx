@@ -9,6 +9,7 @@ import SectionHead from "./SectionHead";
 import Workspace from "./Workspace";
 import { COVER, DIFF, LINKS, PROOF } from "@/lib/content";
 import "@/app/style.css";
+import QuickPostPopup from "../saas/QuickPostPopup";
 
 // Statically rendered at build time: served as plain HTML from the edge/CDN.
 export const dynamic = "force-static";
@@ -151,6 +152,7 @@ export default function MainLanding() {
         <Audience />
       </main>
       <Close />
+            <QuickPostPopup />
     </div>
   );
 }

@@ -6,9 +6,9 @@ export default function Hero() {
     <section className="grid-bg border-b border-line-soft bg-paper">
       <div className="mx-auto grid max-w-page items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pb-[72px] sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 lg:pt-20">
         <div className="flex min-w-0 flex-col gap-5 sm:gap-[22px]">
-          <span className="self-start rounded-md border border-[#E1E4EE] bg-white px-2.5 py-1 font-mono text-[0.72rem] text-ink-mute sm:text-[0.78rem]">
+          {/* <span className="self-start rounded-md border border-[#E1E4EE] bg-white px-2.5 py-1 font-mono text-[0.72rem] text-ink-mute sm:text-[0.78rem]">
             software · mechanical · pcb · co-worker
-          </span>
+          </span> */}
           <h1 className="text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] min-[400px]:text-5xl sm:text-6xl xl:text-[4rem]">
             Ship code.
             <br />

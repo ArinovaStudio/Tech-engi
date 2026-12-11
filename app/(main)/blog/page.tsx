@@ -11,7 +11,7 @@ import {
   TrendingDown,
 } from "lucide-react";
 
-import Header from "@/components/saas/Header";
+import Header from "@/components/landing/Header";
 import Footer from "@/components/saas/Footer";
 import CtaSection from "@/components/saas/CtaSection";
 import { figtree } from "@/components/saas/fonts";

@@ -6,14 +6,6 @@ import { groq } from "next-sanity";
 
 export const dynamic = "force-dynamic";
 
-function formatSlugToTitle(slug: string): string {
-  if (!slug) return "Blog Article";
-  return slug
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
 function cleanSlug(raw: string): string {
   if (!raw) return "";
   try {
@@ -113,17 +105,19 @@ export async function GET(
     const configured = isSanityConfigured();
     let post: SanityPost | null = null;
 
-    // 1. If Sanity is configured, query Sanity with flexible matching
+    // 1. If Sanity is configured, query Sanity
     if (configured) {
       try {
-        // Fast direct query with multiple slug variations
+        // Direct query by slug
         post = await client.fetch<SanityPost | null>(
           POST_QUERY,
           { slug },
           { next: { revalidate: 0 } }
         );
 
-        // Fallback: If not matched directly, search all posts with normalized slugs
+        // Fallback: search all posts with normalized slugs.
+        // Exact match only (ignoring hyphens) so unknown slugs do not
+        // accidentally match unrelated posts.
         if (!post) {
           const allPosts = await client.fetch<SanityPost[]>(
             POSTS_QUERY,
@@ -133,11 +127,10 @@ export async function GET(
 
           const found = allPosts.find((p) => {
             const pSlug = cleanSlug(p.slug || "");
+            if (!pSlug) return false;
             return (
               pSlug === slug ||
-              pSlug.replace(/-/g, "") === slug.replace(/-/g, "") ||
-              pSlug.includes(slug) ||
-              slug.includes(pSlug)
+              pSlug.replace(/-/g, "") === slug.replace(/-/g, "")
             );
           });
 
@@ -243,87 +236,11 @@ export async function GET(
       });
     }
 
-    // 3. Fallback: Fetch author if available, and provide an informative topic guide
-    // This ensures that visitors and authors NEVER encounter a 404 error
-    const author = configured
-      ? await client
-          .fetch<{ name?: string; role?: string; bio?: string } | null>(
-            '*[_type == "author"][0]{name, role, bio}'
-          )
-          .catch(() => null)
-      : null;
-
-    const demoTitle = formatSlugToTitle(slug);
-    const fallbackPost: SanityPost = {
-      _id: `article-${slug}`,
-      title: demoTitle,
-      slug,
-      description: `In-depth guide and engineering insights on "${demoTitle}". Read advice, real-world case studies, and solutions from verified Tech Engi engineers.`,
-      publishedAt: new Date().toISOString(),
-      readTime: "5 min read",
-      tldr: `Looking for assistance or deep technical guidance on "${demoTitle}"? Tech Engi connects founders and development teams with verified engineers in India for fast bug fixes, milestone development, and day-pass co-working.`,
-      author: {
-        name: author?.name || "Tarun Patak",
-        role: author?.role || "Founder, Tech Engi",
-        bio:
-          author?.bio ||
-          "Founder at Tech Engi. Leading verified engineering matches, transparent freelance infrastructure, and AI bug resolution in India.",
-      },
-      categories: [{ title: "Engineering", slug: "engineering" }],
-      body: [
-        {
-          _key: "b1",
-          _type: "block",
-          style: "normal",
-          children: [
-            {
-              _key: "s1",
-              _type: "span",
-              text: `Welcome to Tech Engi's knowledge hub. You are exploring the guide for "${demoTitle}". Our team frequently publishes guides on modern development, freelance safety, and verified engineering execution.`,
-            },
-          ],
-        },
-        {
-          _key: "h1",
-          _type: "block",
-          style: "h2",
-          children: [
-            {
-              _key: "s2",
-              _type: "span",
-              text: "Need Immediate Technical Assistance?",
-            },
-          ],
-        },
-        {
-          _key: "b2",
-          _type: "block",
-          style: "normal",
-          children: [
-            {
-              _key: "s3",
-              _type: "span",
-              text: "Whether you need to debug complex production issues, clear backlog tickets, or hire a verified engineer for a day (₹3,480), Tech Engi matches you with verified talent within hours.",
-            },
-          ],
-        },
-        {
-          _key: "c1",
-          _type: "callout",
-          tone: "info",
-          title: "CMS Notice",
-          content:
-            "If you are the author, you can create or edit this article anytime in Sanity Studio (/studio). Any published updates reflect immediately at this exact URL.",
-        },
-      ],
-    };
-
-    return NextResponse.json({
-      success: true,
-      post: fallbackPost,
-      isConfigured: configured,
-      isDemo: true,
-    });
+    // 3. Not found in Sanity or static posts -> real 404
+    return NextResponse.json(
+      { success: false, post: null, error: "Post not found" },
+      { status: 404 }
+    );
   } catch (error) {
     console.error("[API Blog Slug] Error:", error);
     return NextResponse.json(

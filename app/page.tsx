@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import SaasLanding from "@/components/saas/SaasLanding";
 import { HOMEPAGE_FAQS } from "@/components/saas/FaqSection";
+import MainLanding from "@/components/landing/MainLanding";
 
 export const metadata: Metadata = {
   title: "Tech Engi | India's First AI Match Freelance Platform",
@@ -87,7 +87,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }}
       />
-      <SaasLanding />
+      <MainLanding />
     </>
   );
 }

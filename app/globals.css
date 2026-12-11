@@ -1,7 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./style.css";
 @import "../components/saas/saas.css";
+@tailwind utilities;
 
 @custom-variant dark (&:is(.dark *));
 
@@ -210,9 +212,9 @@
     @apply font-sans;
   }
 
-  body {
-    @apply bg-background text-foreground;
-  }
+body {
+  @apply bg-background font-sans text-foreground antialiased;
+}
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -400,5 +402,58 @@
   }
   .dark ::-webkit-scrollbar-thumb:hover {
     background: #3d3e55;
+  }
+}
+
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  /* Sticky header must not hide section tops when jumping via nav links */
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Skip rendering work for sections below the fold until they scroll near */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+  .grid-bg {
+    background-image: linear-gradient(#eef0f6 1px, transparent 1px),
+      linear-gradient(90deg, #eef0f6 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
   }
 }

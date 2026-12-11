@@ -1,0 +1,53 @@
+/* =========================================================
+   style.css — Tailwind v4 CSS-first config
+   Replaces tailwind.config.ts (colors + max-width).
+   Import once in globals.css:  @import "./style.css";
+========================================================= */
+
+/* Scan for class names (replaces the `content` globs) */
+@source "../app";
+@source "../components";
+
+@theme {
+  /* ---------- navy ---------- */
+  --color-navy: #0a0f2c;
+  --color-navy-800: #10174a;
+  --color-navy-700: #161d4d;
+  --color-navy-line: #2a3268;
+
+  /* ---------- gold ---------- */
+  --color-gold: #f0b31e;
+  --color-gold-deep: #c48a00;
+  --color-gold-ink: #7a5600;
+
+  /* ---------- ink (text) ---------- */
+  --color-ink: #0a0f2c;
+  --color-ink-soft: #2b3156;
+  --color-ink-mute: #545a80;
+  --color-ink-faint: #8a8fb0;
+
+  /* ---------- line (borders) ---------- */
+  --color-line: #e1e4ee;
+  --color-line-soft: #e8eaf2;
+  --color-line-faint: #f1f2f7;
+
+  /* ---------- surfaces ---------- */
+  --color-paper: #fbfbfd;
+
+  /* ---------- ok (success) ---------- */
+  --color-ok: #1f7a45;
+  --color-ok-bg: #eef8f2;
+  --color-ok-line: #cdebd9;
+
+  /* ---------- layout ---------- */
+  /* enables the `max-w-page` utility */
+  --container-page: 1200px;
+}
+
+/* ---------- fonts ---------- */
+/* `inline` so the utilities read next/font's --font-sans / --font-mono
+   directly (no self-referencing variable) and keep the fallback stacks. */
+@theme inline {
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}

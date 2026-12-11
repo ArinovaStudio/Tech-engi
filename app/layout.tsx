@@ -1,5 +1,5 @@
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
@@ -8,6 +8,31 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import SocketAnnouncer from "@/components/SocketAnnouncer";
 import FacebookPixel from "@/components/FacebookPixel";
+
+
+const sans = localFont({
+  src: "../public/font/PlusJakartaSans-Variable.woff2",
+  variable: "--font-sans",
+  weight: "200 800", 
+  display: "swap",
+  preload: true,
+});
+
+const mono = localFont({
+  src: "../public/font/JetBrainsMono-Variable.woff2",
+  variable: "--font-mono",
+  weight: "100 800",
+  display: "swap",
+  preload: false,
+});
+
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0A0F2C",
+};
 
 // Google Tracking IDs
 const GTM_ID = "GTM-5HV8B6QX";
@@ -221,7 +246,7 @@ export default function RootLayout({
       </head>
 
       <body
-        className={`min-h-full flex flex-col ${idGrotesk.variable} ${inter.variable}`}
+        className={`min-h-full flex flex-col ${idGrotesk.variable} ${inter.variable} ${sans.variable} ${mono.variable}`}
       >
         {/* Google Tag Manager - NoScript Fallback */}
         <noscript>

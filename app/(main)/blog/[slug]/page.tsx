@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, use } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, notFound } from "next/navigation";
 import {
   ArrowLeft,
   Clock3,
@@ -126,12 +126,8 @@ export default function DynamicBlogSlugPage(props: {
   let unwrappedSlug = "";
   if (props?.params) {
     if (typeof (props.params as Promise<unknown>)?.then === "function") {
-      try {
-        const unwrapped = use(props.params as Promise<{ slug: string }>);
-        unwrappedSlug = unwrapped?.slug || "";
-      } catch {
-        // Fallback to useParams
-      }
+      const unwrapped = use(props.params as Promise<{ slug: string }>);
+      unwrappedSlug = unwrapped?.slug || "";
     } else if ((props.params as { slug?: string })?.slug) {
       unwrappedSlug = (props.params as { slug: string }).slug;
     }
@@ -165,24 +161,37 @@ export default function DynamicBlogSlugPage(props: {
   const [post, setPost] = useState<SanityPost | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [isDemo, setIsDemo] = useState<boolean>(false);
+  const [missing, setMissing] = useState<boolean>(false);
+  const [, setIsDemo] = useState<boolean>(false);
 
   // Runtime API fetch via useEffect on every mount & slug change
   useEffect(() => {
     if (!slug) {
       setLoading(false);
+      setMissing(true);
       return;
     }
 
     let isMounted = true;
     setLoading(true);
     setError(null);
+    setMissing(false);
 
     async function loadPost() {
       try {
         const res = await fetch(`/api/blog/${encodeURIComponent(slug)}`, {
           cache: "no-store", // Guarantees fresh data at runtime, not build-time
         });
+
+        if (!isMounted) return;
+
+        // Slug does not exist -> real 404 (no fake fallback post)
+        if (res.status === 404) {
+          setPost(null);
+          setMissing(true);
+          return;
+        }
+
         const data = await res.json();
 
         if (!isMounted) return;
@@ -191,43 +200,14 @@ export default function DynamicBlogSlugPage(props: {
           setPost(data.post);
           setIsDemo(Boolean(data.isDemo));
         } else {
-          // Graceful fallback to avoid 404
-          const formattedTitle = slug
-            .split("-")
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(" ");
-
-          setPost({
-            _id: `fallback-${slug}`,
-            title: formattedTitle,
-            slug,
-            description: `Guide and engineering insights on ${formattedTitle}. Tech Engi connects founders with verified engineers for rapid bug fixes and transparent milestone development.`,
-            publishedAt: new Date().toISOString(),
-            readTime: "5 min read",
-            categories: [{ title: "Engineering", slug: "engineering" }],
-            body: [],
-          });
-          setIsDemo(true);
+          setPost(null);
+          setMissing(true);
         }
       } catch (err) {
         if (!isMounted) return;
         console.error("Failed to fetch blog post:", err);
-        const formattedTitle = slug
-          .split("-")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(" ");
-
-        setPost({
-          _id: `fallback-${slug}`,
-          title: formattedTitle,
-          slug,
-          description: `Guide and engineering insights on ${formattedTitle}. Tech Engi connects founders with verified engineers for rapid bug fixes and transparent milestone development.`,
-          publishedAt: new Date().toISOString(),
-          readTime: "5 min read",
-          categories: [{ title: "Engineering", slug: "engineering" }],
-          body: [],
-        });
-        setIsDemo(true);
+        setPost(null);
+        setError("Failed to load the article. Please try again.");
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -415,6 +395,9 @@ export default function DynamicBlogSlugPage(props: {
     };
   }, [post, slug, mainImageUrl]);
 
+  // Slug not found anywhere -> render the app's 404 page
+  if (missing) notFound();
+
   return (
     <div className={`saas-root ${figtree.variable} min-h-screen bg-saas-bg w-full overflow-x-clip`}>
       {postJsonLd && (
@@ -460,7 +443,7 @@ export default function DynamicBlogSlugPage(props: {
           </section>
         )}
 
-        {/* ============================ ERROR / NOT FOUND STATE ============================ */}
+        {/* ============================ ERROR STATE (network / server failure) ============================ */}
         {!loading && (!post || error) && (
           <section className="relative dot-grid pt-20 pb-28">
             <div className="section-glow" />
@@ -470,10 +453,20 @@ export default function DynamicBlogSlugPage(props: {
                   <AlertCircle size={30} />
                 </div>
                 <h1 className="mt-6 text-2xl font-bold text-saas-ink sm:text-3xl">
-                  Article Not Found
+                  {error ? "Something went wrong" : "Article Not Found"}
                 </h1>
                 <p className="mt-3 text-sm text-saas-tx leading-relaxed">
-                  The article with slug <code className="rounded bg-saas-bg px-1.5 py-0.5 font-mono text-xs text-saas-ink font-semibold">&quot;{slug}&quot;</code> could not be found. It may have been renamed or moved.
+                  {error ? (
+                    error
+                  ) : (
+                    <>
+                      The article with slug{" "}
+                      <code className="rounded bg-saas-bg px-1.5 py-0.5 font-mono text-xs text-saas-ink font-semibold">
+                        &quot;{slug}&quot;
+                      </code>{" "}
+                      could not be found. It may have been renamed or moved.
+                    </>
+                  )}
                 </p>
 
                 <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">

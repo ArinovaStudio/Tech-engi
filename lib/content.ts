@@ -195,5 +195,5 @@ export const LINKS = {
   joinEngineer: "/join",
   coworker: "/co-worker",
   login: "/login",
-  signup: "/signup",
+  signup: "/register",
 };

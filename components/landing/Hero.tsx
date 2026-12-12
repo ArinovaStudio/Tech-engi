@@ -10,7 +10,7 @@ export default function Hero() {
             software · mechanical · pcb · co-worker
           </span> */}
           <h1 className="text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] min-[400px]:text-5xl sm:text-6xl xl:text-[4rem]">
-            Ship code.
+            Deploy code.
             <br />
             <span className="text-gold-deep">Skip the hiring lag.</span>
           </h1>

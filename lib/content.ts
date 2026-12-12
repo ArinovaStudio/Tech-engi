@@ -192,7 +192,7 @@ export const NAV = [
 // Real routes: change these to your app's URLs.
 export const LINKS = {
   shipRequirement: "/start",
-  joinEngineer: "/join",
+  joinEngineer: "/login",
   coworker: "/co-worker",
   login: "/login",
   signup: "/register",

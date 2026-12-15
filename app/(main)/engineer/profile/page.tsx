@@ -8,6 +8,7 @@ import EngineerDetailsCard from "@/components/engineer/profile/EngineerDetailsCa
 import EngineerAccountCard from "@/components/engineer/profile/EngineerAccountCard";
 import DashboardShell from "@/components/layout/DashboardShell";
 import EngineerProjectsCarousel from "@/components/engineer/profile/EngineerProjectsCarousel";
+import ProfileCompletionCard from "@/components/profile/ProfileCompletionCard";
 import { startProfileTourIfNew } from "@/config/engineerProfileTour";
 export default function Profile() {
   const { data, isLoading, mutate } = useSWR("/api/engineer/profile", fetcher);
@@ -63,7 +64,7 @@ export default function Profile() {
   const user = data?.user;
   const profile = data?.profile;
 
-  if (!user) return <p className="text-center mt-10">No user found</p>;
+  if (!user) return <p className="text-center mt-10 text-[var(--text-primary)]">No user found</p>;
 
   return (
     <DashboardShell>
@@ -74,7 +75,8 @@ export default function Profile() {
       </div>
 
       <div className="space-y-6">
-        <EngineerMetaCard user={user} />
+        <ProfileCompletionCard />
+        <EngineerMetaCard user={user} verificationStatus={profile?.status} />
         <EngineerInfoCard user={user} onUpdate={() => mutate()} />
           <EngineerProjectsCarousel projects={profile?.assignedWork || []} />
         <EngineerDetailsCard profile={profile} onUpdate={() => mutate()} />

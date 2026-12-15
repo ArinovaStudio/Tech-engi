@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Edit2 } from "lucide-react";
 import EngineerDetailsModal from "./modals/EngineerDetailsModal";
 import DocumentViewer from "@/components/ui/DocumentViewer";
@@ -17,18 +17,29 @@ const EXP_LABELS: Record<string, string> = {
 export default function EngineerDetailsCard({ profile, onUpdate }: { profile: any, onUpdate: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
 
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const section = (e as CustomEvent<{ section?: string }>).detail?.section;
+      if (section === "professional") {
+        setIsOpen(true);
+      }
+    };
+    window.addEventListener("open-profile-section", handler);
+    return () => window.removeEventListener("open-profile-section", handler);
+  }, []);
+
   return (
     <>
-      <div className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card">
+      <div id="professional-details" className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card shadow-sm">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-[var(--border)] pb-4">
           <h4 className="text-lg font-bold font-inter text-[var(--text-primary)]">Professional Details</h4>
-          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold hover:bg-gray-50 transition-colors">
+          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
             <Edit2 size={14} /> Edit
           </button>
         </div>
 
         {!profile ? (
-          <p className="text-sm font-semibold text-orange-600 bg-orange-50 p-4 rounded-lg">Please add your professional details.</p>
+          <p className="text-sm font-semibold text-orange-600 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900/50 p-4 rounded-lg">Please add your professional details.</p>
         ) : (
           <div>
             <div className="flex flex-wrap gap-x-12 gap-y-6 mb-8 pb-6 border-b border-dashed border-[var(--border)]">
@@ -46,7 +57,7 @@ export default function EngineerDetailsCard({ profile, onUpdate }: { profile: an
 
               <div className="flex-1 min-w-[120px]">
                 <p className="text-xs text-[var(--text-muted)] font-semibold mb-1 uppercase tracking-wider">Approval Status</p>
-                <span className={`inline-block px-2.5 py-1 rounded text-xs font-bold tracking-wider ${profile.status === 'APPROVED' ? 'bg-green-100 text-green-700' : profile.status === 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                <span className={`inline-block px-2.5 py-1 rounded text-xs font-bold tracking-wider ${profile.status === 'APPROVED' ? 'bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-300' : profile.status === 'REJECTED' ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950/50 dark:text-yellow-300'}`}>
                   {profile.status}
                 </span>
               </div>
@@ -65,7 +76,7 @@ export default function EngineerDetailsCard({ profile, onUpdate }: { profile: an
                       href={profile.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline text-sm font-medium break-all"
+                      className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium break-all"
                     >
                       {profile.github}
                     </a>
@@ -81,7 +92,7 @@ export default function EngineerDetailsCard({ profile, onUpdate }: { profile: an
                       href={profile.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline text-sm font-medium break-all"
+                      className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium break-all"
                     >
                       {profile.linkedin}
                     </a>
@@ -97,7 +108,7 @@ export default function EngineerDetailsCard({ profile, onUpdate }: { profile: an
                       href={profile.portfolio}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline text-sm font-medium break-all"
+                      className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium break-all"
                     >
                       {profile.portfolio}
                     </a>
@@ -111,11 +122,11 @@ export default function EngineerDetailsCard({ profile, onUpdate }: { profile: an
                 <p className="text-xs text-[var(--text-muted)] mb-2">Achievements</p>
 
                 {profile.achievements?.length > 0 ? (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {profile.achievements.map((achievement: string, index: number) => (
                       <div
                         key={index}
-                        className="bg-gray-50 border border-[var(--border)] rounded-lg px-4 py-3 text-sm dark:bg-background"
+                        className="bg-gray-50 border border-[var(--border)] rounded-lg px-4 py-3 text-sm text-[var(--text-primary)] dark:bg-background"
                       >
                         {achievement}
                       </div>

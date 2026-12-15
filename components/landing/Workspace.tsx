@@ -82,7 +82,7 @@ function Review() {
         <span className="font-semibold text-gold-ink">awaiting your decision</span>
       </div>
       <div className="flex flex-col gap-3 p-4">
-        <span className="text-[1.05rem] font-extrabold">Core API endpoints &amp; dashboard views</span>
+        <span className="text-[1.05rem] font-extrabold text-ink">Core API endpoints &amp; dashboard views</span>
         <ul className="flex flex-col gap-1.5 text-[0.92rem] text-ink-soft">
           {["Staging build deployed with API test documentation", "User authentication and dashboard filters verified", "Repository commit log attached for review"].map((t) => (
             <li key={t}>
@@ -122,7 +122,7 @@ function Chat() {
       ))}
       <form className="mt-1 flex gap-2" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="ws-msg" className="sr-only">Message your engineer</label>
-        <input id="ws-msg" placeholder="Message your engineer…" className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#CDD1E0] px-3 text-base sm:text-[0.92rem]" />
+        <input id="ws-msg" placeholder="Message your engineer…" className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#CDD1E0] bg-white px-3 text-base text-ink sm:text-[0.92rem]" />
         <button type="submit" className="min-h-11 rounded-lg bg-navy px-[18px] font-bold text-white">Send</button>
       </form>
     </div>
@@ -169,7 +169,7 @@ function Creds() {
               </span>
               <span className="break-all font-mono text-[0.8rem] text-ink-soft">{c.v}</span>
             </div>
-            <button type="button" className="min-h-9 rounded-md border border-[#CDD1E0] bg-white px-3 text-[0.8rem] font-semibold">Preview</button>
+            <button type="button" className="min-h-9 rounded-md border border-[#CDD1E0] bg-white px-3 text-[0.8rem] font-semibold text-ink">Preview</button>
           </li>
         ))}
       </ul>
@@ -186,7 +186,7 @@ export default function Workspace() {
   const Panel = PANELS[i];
 
   return (
-    <section id="workspace" className="cv-auto">
+    <section id="workspace" className="cv-auto bg-white">
       <div className="mx-auto flex max-w-page flex-col gap-7 px-4 py-16 sm:px-6 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
           <SectionHead
@@ -195,14 +195,14 @@ export default function Workspace() {
             sub="Stay connected with your engineer, track progress and manage project resources without chasing updates."
             className="min-w-0 flex-[1_1_520px]"
           />
-          <div className="grid w-full grid-cols-3 rounded-[10px] border border-line text-[0.8rem] sm:w-auto">
+          <div className="grid w-full grid-cols-3 rounded-[10px] border border-line bg-white text-[0.8rem] sm:w-auto">
             <div className="border-r border-line px-3.5 py-2.5"><div className="font-mono font-semibold text-ok">NDA</div><div className="text-ink-mute">before access</div></div>
             <div className="border-r border-line px-3.5 py-2.5"><div className="font-mono font-semibold text-gold-ink">escrow</div><div className="text-ink-mute">until you approve</div></div>
-            <div className="px-3.5 py-2.5"><div className="font-mono font-semibold">1 thread</div><div className="text-ink-mute">engineer + admin</div></div>
+            <div className="px-3.5 py-2.5"><div className="font-mono font-semibold text-ink">1 thread</div><div className="text-ink-mute">engineer + admin</div></div>
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-[#D4D8E6] bg-white">
+        <div className="overflow-hidden rounded-xl border border-[#D4D8E6] bg-white text-ink">
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line-soft px-4 py-2.5 font-mono text-[0.74rem] text-ink-mute sm:text-[0.78rem]">
             <span><span className="font-semibold text-ink">workspace</span> / web-platform-mvp</span>
             <div className="flex flex-wrap gap-1.5">
@@ -245,7 +245,7 @@ export default function Workspace() {
             <div role="tabpanel" className="flex min-h-[380px] min-w-0 flex-1 flex-col gap-[18px] p-4 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-line-soft pb-3.5">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[1.1rem] font-extrabold">{mod.head}</span>
+                  <span className="text-[1.1rem] font-extrabold text-ink">{mod.head}</span>
                   <span className="text-[0.88rem] text-ink-mute">{mod.desc}</span>
                 </div>
                 <span className="font-mono text-[0.76rem] text-ink-mute">{mod.meta}</span>
@@ -255,7 +255,7 @@ export default function Workspace() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-line px-4 py-3.5 text-[0.92rem] font-bold sm:text-[0.95rem]">
+        <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-white px-4 py-3.5 text-[0.92rem] font-bold text-ink sm:text-[0.95rem]">
           <span aria-hidden="true" className="text-ok">●</span>
           Need help after delivery? Report an issue and reopen the project with the same engineer.
         </div>

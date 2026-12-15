@@ -9,10 +9,12 @@ export default function Hero() {
           {/* <span className="self-start rounded-md border border-[#E1E4EE] bg-white px-2.5 py-1 font-mono text-[0.72rem] text-ink-mute sm:text-[0.78rem]">
             software · mechanical · pcb · co-worker
           </span> */}
-          <h1 className="text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.03em] min-[400px]:text-5xl sm:text-6xl xl:text-[4rem]">
-            Deploy code.
+          <h1 className="text-sm font-extrabold leading-[1.07] tracking-[-0.03em] text-ink sm:text-5xl">
+            TechEngi
             <br />
-            <span className="text-gold-deep">Skip the hiring lag.</span>
+            <span className="text-gold-deep">Fix Vibe Coding Bugs.</span>
+            <br />
+            Hire Verified Engineers in 2 Hours
           </h1>
           <p className="max-w-[520px] text-base leading-relaxed text-ink-mute sm:text-[1.15rem]">
             A verified engineer on your new product, critical bug or stalled build in about 2 hours. No bidding. 0% client fee. You pay milestone by milestone.
@@ -26,7 +28,7 @@ export default function Hero() {
             >
               Ship Your Requirement →
             </a>
-            <a href={LINKS.joinEngineer} className="px-1 py-3 text-base font-bold text-navy underline underline-offset-4">
+            <a href={LINKS.joinEngineer} className="px-1 py-3 text-base font-bold text-navy underline underline-offset-4 hover:text-gold-deep">
               Join as an Engineer
             </a>
           </div>
@@ -38,7 +40,7 @@ export default function Hero() {
               ["25%", "to start, in escrow"],
             ].map(([v, l], k) => (
               <div key={v} className={`px-3 py-3 sm:px-3.5 ${k < 2 ? "border-r border-line" : ""}`}>
-                <div className="font-mono text-base font-semibold sm:text-[1.1rem]">{v}</div>
+                <div className="font-mono text-base font-semibold text-ink sm:text-[1.1rem]">{v}</div>
                 <div className="text-[0.74rem] leading-snug text-ink-mute sm:text-[0.8rem]">{l}</div>
               </div>
             ))}

@@ -12,7 +12,7 @@ export default function Pricing() {
           <BudgetCalculator />
           <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line-faint min-[480px]:grid-cols-2">
             {PROTECTION.map((p) => (
-              <div key={p.t} className="bg-white p-5">
+              <div key={p.t} className="bg-white p-5 text-ink">
                 <b>{p.t}</b>
                 <br />
                 <span className="text-[0.9rem] text-ink-mute">{p.d}</span>
@@ -22,14 +22,14 @@ export default function Pricing() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
-          <div className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-line bg-white p-5 sm:p-[26px]">
+          <div className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-line bg-white p-5 text-ink sm:p-[26px]">
             <span className="font-mono text-[0.8rem] text-ink-mute">what the engineer takes home on ₹50,000</span>
             <dl className="flex flex-col text-[0.92rem]">
               {TAKE_HOME.map((r) => (
                 <div
                   key={r.l}
                   className={`flex justify-between gap-2 border-b border-line-faint py-2.5 last:border-0 ${
-                    r.best ? "font-extrabold text-gold-ink" : r.strong ? "font-bold" : "text-ink-mute"
+                    r.best ? "font-extrabold text-gold-ink" : r.strong ? "font-bold text-ink" : "text-ink-mute"
                   }`}
                 >
                   <dt>{r.l}</dt>
@@ -40,7 +40,7 @@ export default function Pricing() {
             <span className="text-[0.82rem] text-ink-mute">Fees come from the engineer&apos;s payout, never from you. Payment gateway charges apply.</span>
           </div>
           <div className="flex min-w-0 flex-col justify-center gap-2.5">
-            <span className="text-[1.2rem] font-extrabold leading-snug sm:text-[1.3rem]">Fair to engineers means better engineers stay.</span>
+            <span className="text-[1.2rem] font-extrabold leading-snug text-ink sm:text-[1.3rem]">Fair to engineers means better engineers stay.</span>
             <span className="text-ink-mute">
               Engineers keep 97% on their first project and 95% after, so the people working on your project aren&apos;t cutting corners to cover fees.
             </span>

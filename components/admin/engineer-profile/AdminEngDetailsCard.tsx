@@ -22,7 +22,7 @@ export default function AdminEngDetailsCard({ profile, user, onUpdate }: { profi
       <div className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-[var(--border)] pb-4">
           <h4 className="text-lg font-bold font-inter text-[var(--text-primary)]">Professional Details</h4>
-          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold hover:bg-gray-50 transition-colors">
+          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
             <Edit2 size={14} /> Edit
           </button>
         </div>

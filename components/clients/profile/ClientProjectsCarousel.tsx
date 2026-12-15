@@ -37,16 +37,16 @@ export default function ClientProjectsCarousel({ projects, onProjectSelect,}: Cl
     const getStatusColor = (status?: string) => {
         switch (status) {
             case "IN_PROGRESS":
-                return "bg-yellow-100 text-yellow-700 border-yellow-200";
+                return "bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-950 dark:text-yellow-300 dark:border-yellow-800";
 
             case "COMPLETED":
-                return "bg-green-100 text-green-700 border-green-200";
+                return "bg-green-100 text-green-700 border-green-200 dark:bg-green-950 dark:text-green-300 dark:border-green-800";
 
             case "CANCELLED":
-                return "bg-red-100 text-red-700 border-red-200";
+                return "bg-red-100 text-red-700 border-red-200 dark:bg-red-950 dark:text-red-300 dark:border-red-800";
 
             default:
-                return "bg-gray-100 text-gray-700 border-gray-200";
+                return "bg-gray-100 text-gray-700 border-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
         }
     };
 
@@ -73,14 +73,14 @@ export default function ClientProjectsCarousel({ projects, onProjectSelect,}: Cl
                 <div className="flex gap-2">
                     <button
                         onClick={scrollLeft}
-                        className="w-11 h-11 rounded-xl border border-[var(--border)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-slate-800 transition"
+                        className="w-11 h-11 rounded-xl border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-slate-800 transition"
                     >
                         <ChevronLeft size={18} />
                     </button>
 
                     <button
                         onClick={scrollRight}
-                        className="w-11 h-11 rounded-xl border border-[var(--border)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-slate-800 transition"
+                        className="w-11 h-11 rounded-xl border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-slate-800 transition"
                     >
                         <ChevronRight size={18} />
                     </button>
@@ -172,7 +172,7 @@ export default function ClientProjectsCarousel({ projects, onProjectSelect,}: Cl
                         </div>
 
                         <div className="mb-5">
-                            <div className="flex justify-between text-xs mb-2">
+                            <div className="flex justify-between text-xs mb-2 text-gray-500 dark:text-slate-400">
                                 <span>Completion</span>
                                 <span>{project.progress || 0}%</span>
                             </div>

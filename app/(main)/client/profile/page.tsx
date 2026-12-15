@@ -6,7 +6,8 @@ import ClientDetailsCard from "@/components/clients/profile/ClientDetailsCard";
 import EngineerAccountCard from "@/components/engineer/profile/EngineerAccountCard";
 import ClientMetaCard from "@/components/clients/profile/ClientMetaCard";
 import ClientProjectsCarousel from "@/components/clients/profile/ClientProjectsCarousel";
-import { useState, useEffect } from "react";
+import ProfileCompletionCard from "@/components/profile/ProfileCompletionCard";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
@@ -87,7 +88,7 @@ export default function ClientProfile() {
   const user = data?.user;
   const profile = data?.profile;
 
-  if (!user) return <p className="text-center mt-10">No user found</p>;
+  if (!user) return <p className="text-center mt-10 text-[var(--text-primary)]">No user found</p>;
 
   return (
     <div className="space-y-6 pb-10">
@@ -97,10 +98,11 @@ export default function ClientProfile() {
       </div>
 
       <div className="space-y-6">
+        <ProfileCompletionCard />
         <ClientMetaCard user={user} />
         <ClientInfoCard user={user} onUpdate={() => mutate()} />
         <ClientProjectsCarousel
-          projects={profile.projects}
+          projects={profile?.projects || []}
           onProjectSelect={(project) => {
             router.push(`/client?projectId=${project.id}`);
           }}

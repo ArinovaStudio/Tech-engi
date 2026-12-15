@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import EngineerModal from "@/components/engineer/profile/modals/EngineerModal";
 import { X } from "lucide-react";
 import toast from "react-hot-toast";
+import { useSWRConfig } from "swr";
 
 export default function ClientExpertiseModal({ 
   isOpen, onClose, user, profile, onUpdate 
@@ -14,6 +15,7 @@ export default function ClientExpertiseModal({
   profile: any, 
   onUpdate: () => void 
 }) {
+  const { mutate: globalMutate } = useSWRConfig();
   const [isSaving, setIsSaving] = useState(false);
   const [expertise, setExpertise] = useState<string[]>([]);
   const [expInput, setExpInput] = useState("");
@@ -53,6 +55,7 @@ export default function ClientExpertiseModal({
       if (data.success) {
         toast.success("Expertise updated");
         onUpdate();
+        globalMutate("/api/profile/completion");
         onClose();
       } else {
         toast.error(data.message || "Failed to update");
@@ -73,7 +76,7 @@ export default function ClientExpertiseModal({
         <form onSubmit={handleSave} className="space-y-6">
           <div>
             <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1.5">Expertise / Industry *</label>
-            <div className="flex flex-wrap items-center gap-2 w-full border border-[var(--border)] rounded-lg p-2 focus-within:border-[var(--primary)] bg-gray-50/50 min-h-[50px]">
+            <div className="flex flex-wrap items-center gap-2 w-full border border-[var(--border)] rounded-lg p-2 focus-within:border-[var(--primary)] bg-gray-50/50 dark:bg-[#1a1b2e] min-h-[50px]">
               {expertise.map((exp, index) => (
                 <span key={index} className="flex items-center gap-1.5 px-3 py-1 bg-[var(--primary)]/10 text-[var(--primary)] text-sm font-medium rounded-md">
                   {exp}
@@ -96,7 +99,7 @@ export default function ClientExpertiseModal({
             <button 
               type="button" 
               onClick={onClose} 
-              className="px-5 py-2.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-gray-50 transition-colors text-[var(--text-primary)]"
+              className="px-5 py-2.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors text-[var(--text-primary)]"
             >
               Cancel
             </button>

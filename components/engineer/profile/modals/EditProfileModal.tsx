@@ -4,8 +4,10 @@ import React, { useState, useEffect } from "react";
 import EngineerModal from "./EngineerModal";
 import { Camera } from "lucide-react";
 import toast from "react-hot-toast";
+import { useSWRConfig } from "swr";
 
 export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { isOpen: boolean, onClose: () => void, user: any, onUpdate: () => void }) {
+  const { mutate: globalMutate } = useSWRConfig();
   const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -41,6 +43,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
       if (data.success) {
         toast.success("Profile updated");
         onUpdate();
+        globalMutate("/api/profile/completion");
         onClose();
       } else toast.error(data.message);
     } catch {
@@ -61,7 +64,7 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
             <div className="relative w-20 h-20 rounded-full bg-gray-100 border border-[var(--border)] overflow-hidden shrink-0 dark:bg-slate-800">
               {preview ? <img src={preview} className="w-full h-full object-cover" alt="Preview"/> : <span className="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-500"><Camera/></span>}
             </div>
-            <label className="bg-white border border-[var(--border)] px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:border-[var(--primary)] transition-all dark:bg-card">
+            <label className="bg-white border border-[var(--border)] px-4 py-2 rounded-lg text-sm font-medium text-[var(--text-primary)] cursor-pointer hover:border-[var(--primary)] transition-all dark:bg-card dark:hover:bg-slate-800">
               Upload new photo
               <input type="file" accept="image/*" className="hidden" onChange={e => {
                 const f = e.target.files?.[0];
@@ -73,24 +76,24 @@ export default function EditProfileModal({ isOpen, onClose, user, onUpdate }: { 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 sm:col-span-1">
               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Full Name</label>
-              <input required value={name} onChange={e => setName(e.target.value)} className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
+              <input required value={name} onChange={e => setName(e.target.value)} className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50 dark:bg-[#1a1b2e] text-[var(--text-primary)]" />
             </div>
             <div className="col-span-2 sm:col-span-1">
               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Phone Number</label>
-              <input required value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
+              <input required value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50 dark:bg-[#1a1b2e] text-[var(--text-primary)]" />
             </div>
             <div className="col-span-2 sm:col-span-1">
               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">WhatsApp Number</label>
-              <input required value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50" />
+              <input required value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50 dark:bg-[#1a1b2e] text-[var(--text-primary)]" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1">Bio</label>
-              <textarea rows={4} value={bio} onChange={e => setBio(e.target.value)} className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50 resize-none" />
+              <textarea rows={4} value={bio} onChange={e => setBio(e.target.value)} className="w-full border border-[var(--border)] rounded-lg p-2.5 outline-none focus:border-[var(--primary)] bg-gray-50/50 dark:bg-[#1a1b2e] text-[var(--text-primary)] resize-none" />
             </div>
           </div>
 
           <div className="flex justify-end gap-3 pt-6 border-t border-[var(--border)] mt-6">
-            <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-lg border border-[var(--border)] font-semibold hover:bg-gray-50 transition-colors">Cancel</button>
+            <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-lg border border-[var(--border)] font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">Cancel</button>
             <button type="submit" disabled={isSaving} className="px-5 py-2.5 rounded-lg bg-[var(--primary)] text-white font-semibold disabled:opacity-50 shadow-md">
               {isSaving ? "Saving..." : "Save Changes"}
             </button>

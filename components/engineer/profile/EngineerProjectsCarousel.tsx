@@ -85,14 +85,14 @@ export default function EngineerProjectsCarousel({ projects, onProjectSelect, }:
         <div className="flex gap-2">
           <button
             onClick={scrollLeft}
-            className="w-11 h-11 rounded-xl border border-[var(--border)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[var(--accent)] transition"
+            className="w-11 h-11 rounded-xl border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[var(--accent)] transition"
           >
             <ChevronLeft size={18} />
           </button>
 
           <button
             onClick={scrollRight}
-            className="w-11 h-11 rounded-xl border border-[var(--border)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[var(--accent)] transition"
+            className="w-11 h-11 rounded-xl border border-[var(--border)] text-[var(--text-primary)] flex items-center justify-center hover:bg-gray-50 dark:hover:bg-[var(--accent)] transition"
           >
             <ChevronRight size={18} />
           </button>

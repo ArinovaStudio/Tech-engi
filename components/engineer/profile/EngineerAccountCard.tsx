@@ -9,8 +9,6 @@ export default function EngineerAccountCard() {
   const [isOpen, setIsOpen] = useState(false);
   const [payoutData, setPayoutData] = useState<any>(null);
 
-  useEffect(() => { fetchPayoutDetails(); }, []);
-
   const fetchPayoutDetails = async () => {
     try {
       const res = await fetch("/api/payout/details");
@@ -19,25 +17,37 @@ export default function EngineerAccountCard() {
     } catch { toast.error("Failed to load payout details"); }
   };
 
+  useEffect(() => {
+    fetchPayoutDetails();
+    const handler = (e: Event) => {
+      const section = (e as CustomEvent<{ section?: string }>).detail?.section;
+      if (section === "payout") {
+        setIsOpen(true);
+      }
+    };
+    window.addEventListener("open-profile-section", handler);
+    return () => window.removeEventListener("open-profile-section", handler);
+  }, []);
+
   return (
     <>
-      <div id="payout-details" className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card">
+      <div id="payout-details" className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card shadow-sm">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-[var(--border)] pb-4">
           <h4 className="text-lg font-bold font-inter text-[var(--text-primary)]">Payout Details</h4>
-          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold hover:bg-gray-50 transition-colors">
+          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
             <Edit2 size={14} /> Edit
           </button>
         </div>
 
         {!payoutData ? (
           <div data-tour="bank-account" className="bg-gray-50 border border-[var(--border)] rounded-xl p-8 flex flex-col items-center justify-center text-center dark:bg-background">
-            <CreditCard size={32} className="text-gray-300 mb-3" />
+            <CreditCard size={32} className="text-gray-300 dark:text-slate-600 mb-3" />
             <h5 className="font-semibold text-[var(--text-primary)]">No payout methods added</h5>
             <p className="text-sm text-[var(--text-muted)] mt-1 max-w-sm">Setup your UPI or Bank details to receive your project earnings.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className={`p-5 border-2 rounded-xl relative ${payoutData.preferredMethod === "UPI" ? "border-[var(--primary)] bg-[#fff4e6]/40" : "border-[var(--border)] bg-gray-50/50"}`}>
+            <div className={`p-5 border-2 rounded-xl relative ${payoutData.preferredMethod === "UPI" ? "border-[var(--primary)] bg-[#fff4e6]/40 dark:bg-[var(--primary)]/10" : "border-[var(--border)] bg-gray-50/50 dark:bg-background"}`}>
               {payoutData.preferredMethod === "UPI" && <span className="absolute top-3 right-3 text-[10px] bg-[var(--primary)] text-white px-2 py-0.5 rounded font-bold uppercase">Preferred</span>}
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-8 h-8 rounded-full bg-white border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shadow-sm dark:bg-card"><CreditCard size={14}/></div>
@@ -46,8 +56,8 @@ export default function EngineerAccountCard() {
               <p className="font-mono text-sm text-[var(--text-secondary)]">{payoutData.upiId || "—"}</p>
             </div>
 
-            <div data-tour="bank-account"  className={`p-5 border-2 rounded-xl relative ${payoutData.preferredMethod === "BANK" ? "border-[var(--primary)] bg-[#fff4e6]/40" : "border-[var(--border)] bg-gray-50/50"}`}>
-              {payoutData.preferredMethod === "BANK" && <span className="absolute top-3 right-3 text-[10px] bg-[var(--primary)] text-white px-2 py-0.5 rounded font-bold uppercase">Preferred</span>}
+            <div data-tour="bank-account"  className={`p-5 border-2 rounded-xl relative ${payoutData.preferredMethod === "BANK" || payoutData.preferredMethod === "BANK_TRANSFER" ? "border-[var(--primary)] bg-[#fff4e6]/40 dark:bg-[var(--primary)]/10" : "border-[var(--border)] bg-gray-50/50 dark:bg-background"}`}>
+              {(payoutData.preferredMethod === "BANK" || payoutData.preferredMethod === "BANK_TRANSFER") && <span className="absolute top-3 right-3 text-[10px] bg-[var(--primary)] text-white px-2 py-0.5 rounded font-bold uppercase">Preferred</span>}
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-8 h-8 rounded-full bg-white border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shadow-sm dark:bg-card"><Building2 size={14}/></div>
                 <p className="font-bold text-sm text-[var(--text-primary)]">Bank Account</p>

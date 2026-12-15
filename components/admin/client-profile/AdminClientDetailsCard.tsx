@@ -48,7 +48,7 @@ export default function AdminClientDetailsCard({ profile, user, onUpdate }: { pr
       <div className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card">
         <div className="flex justify-between items-center mb-6 border-b border-[var(--border)] pb-4">
           <h4 className="text-lg font-bold font-inter text-[var(--text-primary)]">Client Details</h4>
-          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold hover:bg-gray-50 transition-colors">
+          <button onClick={() => setIsOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
             <Edit2 size={14} /> Edit
           </button>
         </div>
@@ -73,8 +73,8 @@ export default function AdminClientDetailsCard({ profile, user, onUpdate }: { pr
           <h4 className="text-2xl font-bold font-inter text-[var(--text-primary)] mb-6">Edit Client Details</h4>
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold mb-1.5">Expertise / Industry</label>
-              <div className="flex flex-wrap items-center gap-2 w-full border border-[var(--border)] rounded-lg p-2 focus-within:border-[var(--primary)] bg-gray-50/50 min-h-[50px]">
+              <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-1.5">Expertise / Industry</label>
+              <div className="flex flex-wrap items-center gap-2 w-full border border-[var(--border)] rounded-lg p-2 focus-within:border-[var(--primary)] bg-gray-50/50 dark:bg-[#1a1b2e] min-h-[50px]">
                 {expertise.map((exp, index) => (
                   <span key={index} className="flex items-center gap-1.5 px-3 py-1 bg-[var(--primary)]/10 text-[var(--primary)] text-sm font-medium rounded-md">
                     {exp}
@@ -90,7 +90,7 @@ export default function AdminClientDetailsCard({ profile, user, onUpdate }: { pr
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-3 pt-6 border-t mt-4"><button type="button" onClick={()=>setIsOpen(false)} className="px-5 py-2.5 rounded-lg border font-semibold">Cancel</button><button type="submit" disabled={isSaving} className="px-5 py-2.5 rounded-lg bg-[var(--primary)] text-white font-semibold">{isSaving ? "Saving..." : "Save"}</button></div>
+            <div className="flex justify-end gap-3 pt-6 border-t border-[var(--border)] mt-4"><button type="button" onClick={()=>setIsOpen(false)} className="px-5 py-2.5 rounded-lg border border-[var(--border)] text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 font-semibold">Cancel</button><button type="submit" disabled={isSaving} className="px-5 py-2.5 rounded-lg bg-[var(--primary)] text-white font-semibold">{isSaving ? "Saving..." : "Save"}</button></div>
           </form>
         </div>
       </EngineerModal>

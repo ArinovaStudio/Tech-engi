@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Edit2, ShieldCheck } from "lucide-react";
 import EditProfileModal from "./modals/EditProfileModal";
 import ChangePasswordModal from "./modals/ChangePasswordModal";
@@ -9,16 +9,27 @@ export default function EngineerInfoCard({ user, onUpdate }: { user: any, onUpda
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isPassOpen, setIsPassOpen] = useState(false);
 
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const section = (e as CustomEvent<{ section?: string }>).detail?.section;
+      if (section === "personal") {
+        setIsEditOpen(true);
+      }
+    };
+    window.addEventListener("open-profile-section", handler);
+    return () => window.removeEventListener("open-profile-section", handler);
+  }, []);
+
   return (
     <>
-      <div className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card">
+      <div id="personal-info" className="p-6 border border-[var(--border)] rounded-2xl bg-white dark:bg-card shadow-sm">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-[var(--border)] pb-4">
           <h4 className="text-lg font-bold font-inter text-[var(--text-primary)]">Personal Information</h4>
           <div className="flex gap-2">
-             <button onClick={() => setIsEditOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold hover:bg-gray-50 transition-colors">
+             <button onClick={() => setIsEditOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
                <Edit2 size={14} /> Edit
              </button>
-             <button onClick={() => setIsPassOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold hover:bg-gray-50 transition-colors">
+             <button onClick={() => setIsPassOpen(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--border)] text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
                <ShieldCheck size={14} /> Change Password
              </button>
           </div>
@@ -47,7 +58,7 @@ export default function EngineerInfoCard({ user, onUpdate }: { user: any, onUpda
           </div>
           <div className="md:col-span-2">
             <p className="text-xs text-[var(--text-muted)] font-semibold mb-1 uppercase tracking-wider">Completed Projects</p>
-            <p className="font-semibold text-sm text-[var(--text-primary)]">{user.engineerProfile?.completedProjects}</p>
+            <p className="font-semibold text-sm text-[var(--text-primary)]">{user.engineerProfile?.completedProjects ?? 0}</p>
           </div>
         </div>
       </div>

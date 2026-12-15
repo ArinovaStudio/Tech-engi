@@ -9,7 +9,7 @@ export default function MatchingConsole() {
   const c = HERO_CASES[i];
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-[#D4D8E6] bg-white shadow-[0_18px_48px_rgba(10,15,44,.08)]">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-[#D4D8E6] bg-white text-ink shadow-[0_18px_48px_rgba(10,15,44,.08)]">
       <div className="flex flex-wrap items-center justify-between gap-2.5 bg-navy px-3.5 py-3 sm:px-4">
         <span className="text-[0.82rem] text-white sm:text-[0.86rem]">
           <b>Tech Engi</b> <span className="text-[#6F77A8]">/</span> <span className="text-[#C9CEE6]">Project Matching Console</span>
@@ -38,9 +38,9 @@ export default function MatchingConsole() {
             <span className="font-bold text-ink-soft">Client project brief</span>
             <span className="font-mono text-ink-faint">{c.tag}</span>
           </div>
-          <span className="text-[1.05rem] font-extrabold leading-snug">{c.brief}</span>
+          <span className="text-[1.05rem] font-extrabold leading-snug text-ink">{c.brief}</span>
           <span className="text-[0.9rem] text-ink-mute">{c.desc}</span>
-          <span className="mt-0.5 border-t border-line-faint pt-2 font-mono text-[0.8rem]">
+          <span className="mt-0.5 border-t border-line-faint pt-2 font-mono text-[0.8rem] text-ink">
             <span className="text-ink-faint">stack:</span> {c.stack}
           </span>
         </div>
@@ -61,7 +61,7 @@ export default function MatchingConsole() {
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {c.engs.map((e) => (
             <div key={e.title} className="flex flex-col gap-1 rounded-xl border border-line-soft px-3.5 py-3">
-              <span className="text-[0.93rem] font-extrabold leading-snug">{e.title}</span>
+              <span className="text-[0.93rem] font-extrabold leading-snug text-ink">{e.title}</span>
               <span className="text-[0.83rem] text-ink-mute">{e.sub}</span>
               <span className="font-mono text-[0.76rem] text-[#2A55C9]">{e.stack}</span>
               <span className="mt-1 border-t border-line-faint pt-1.5 text-[0.76rem] font-semibold text-ok">✓ Identity, experience &amp; skills verified</span>
@@ -69,7 +69,7 @@ export default function MatchingConsole() {
           ))}
         </div>
 
-        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-xl border border-ok-line bg-ok-bg px-3.5 py-2.5 text-[0.84rem]">
+        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-xl border border-ok-line bg-ok-bg px-3.5 py-2.5 text-[0.84rem] text-ink">
           <span>{c.footer}</span>
           <span className="font-bold text-ok">✓ Connected workspace</span>
         </div>

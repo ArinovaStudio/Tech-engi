@@ -33,7 +33,7 @@ export default function Header() {
         </div>
 
         <details className="group relative lg:hidden">
-          <summary aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-lg border border-line">
+          <summary aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-lg border border-line text-ink">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path className="group-open:hidden" d="M4 7h16M4 12h16M4 17h16" />
               <path className="hidden group-open:block" d="M6 6l12 12M18 6L6 18" />

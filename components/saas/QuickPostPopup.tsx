@@ -430,7 +430,7 @@ export default function QuickPostPopup() {
         type="button"
         onClick={() => openPopup("button")}
         aria-haspopup="dialog"
-        className="fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-[9998] flex cursor-pointer items-center gap-2 rounded-full border-0 bg-[#050A30] px-4 py-3 sm:px-[18px] sm:py-[13px] text-[14px] font-bold text-white shadow-[0_10px_30px_rgba(5,10,48,0.3)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-[#F0B31E] focus-visible:outline-offset-2"
+        className="fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-[9998] flex cursor-pointer items-center gap-2 rounded-full border border-transparent dark:border-white/20 bg-[#050A30] px-4 py-3 sm:px-[18px] sm:py-[13px] text-[14px] font-bold text-white shadow-[0_10px_30px_rgba(5,10,48,0.3)] transition hover:brightness-110 focus-visible:outline-[3px] focus-visible:outline-[#F0B31E] focus-visible:outline-offset-2"
       >
         <span>⚡ Post your project</span>
         <em className="not-italic text-[#F0B31E]">· 60 sec</em>
@@ -456,7 +456,7 @@ export default function QuickPostPopup() {
           <div
             ref={cardRef}
             data-lenis-prevent
-            className={`absolute overflow-auto bg-white shadow-[0_30px_80px_rgba(5,10,48,0.35)] grid grid-cols-1 lg:grid-cols-[320px_1fr] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1.1)] motion-reduce:transition-none max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-h-[92vh] max-sm:rounded-t-[22px] max-sm:rounded-b-none sm:left-1/2 sm:top-1/2 sm:w-[min(640px,calc(100vw-40px))] lg:w-[min(880px,calc(100vw-48px))] sm:max-h-[calc(100vh-48px)] sm:rounded-[22px] ${
+            className={`absolute overflow-auto bg-white text-[#141936] shadow-[0_30px_80px_rgba(5,10,48,0.35)] grid grid-cols-1 lg:grid-cols-[320px_1fr] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1.1)] motion-reduce:transition-none max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-h-[92vh] max-sm:rounded-t-[22px] max-sm:rounded-b-none sm:left-1/2 sm:top-1/2 sm:w-[min(640px,calc(100vw-40px))] lg:w-[min(880px,calc(100vw-48px))] sm:max-h-[calc(100vh-48px)] sm:rounded-[22px] ${
               isAnimatedIn
                 ? "opacity-100 max-sm:translate-y-0 sm:-translate-x-1/2 sm:-translate-y-1/2"
                 : "opacity-0 max-sm:translate-y-full sm:-translate-x-1/2 sm:-translate-y-[46%]"

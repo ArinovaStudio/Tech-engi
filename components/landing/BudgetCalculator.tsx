@@ -11,7 +11,7 @@ export default function BudgetCalculator() {
   const b = AMOUNTS[pick];
 
   return (
-    <div className="flex min-w-0 flex-col gap-[18px] rounded-xl border border-line bg-white p-5 sm:p-[26px]">
+    <div className="flex min-w-0 flex-col gap-[18px] rounded-xl border border-line bg-white p-5 text-ink sm:p-[26px]">
       <span className="font-mono text-[0.8rem] text-ink-mute">try a budget</span>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Project budget">
         {AMOUNTS.map((a, k) => (
@@ -34,13 +34,13 @@ export default function BudgetCalculator() {
           <br />
           <span className="text-[1.35rem] font-extrabold text-gold sm:text-[1.6rem]">{inr(b * 0.25)}</span>
         </div>
-        <div className="p-4 sm:p-[18px]">
+        <div className="bg-white p-4 sm:p-[18px]">
           <span className="font-mono text-[0.72rem] text-ink-faint sm:text-[0.76rem]">by milestone · 75%</span>
           <br />
-          <span className="text-[1.35rem] font-extrabold sm:text-[1.6rem]">{inr(b * 0.75)}</span>
+          <span className="text-[1.35rem] font-extrabold text-ink sm:text-[1.6rem]">{inr(b * 0.75)}</span>
         </div>
       </div>
-      <span className="font-bold">0% client fee. No subscription, credits or posting fee.</span>
+      <span className="font-bold text-ink">0% client fee. No subscription, credits or posting fee.</span>
     </div>
   );
 }

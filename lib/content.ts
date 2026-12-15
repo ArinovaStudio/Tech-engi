@@ -179,6 +179,99 @@ export const FAQS = [
   { q: "What is a Co-Worker?", a: "A verified engineer on your task for 12 hours, for ₹3,480. Book more days if you need them." },
 ];
 
+export type Testimonial = {
+  title: string;
+  quote: string;
+  name: string;
+  role: string;
+  initial: string;
+  tag: string;
+  avatarTone: string;
+};
+
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    title: "Overnight bug fix at 5% fee",
+    quote:
+      "Posted a backend bug at 11pm. Woke up to a pull request. Paid 5% fee on a project that would’ve cost 20% anywhere else.",
+    initial: "S",
+    name: "Sowjanya",
+    role: "Founder · D2D E-commerce",
+    tag: "Overnight PR",
+    avatarTone: "bg-amber-100 text-amber-800",
+  },
+  {
+    title: "Payment gateway fixed in 40 mins",
+    quote:
+      "Our payment gateway broke on a Friday deploy. Matched with an engineer in 40 minutes — fixed before the weekend even started.",
+    initial: "D",
+    name: "Diikshitha V",
+    role: "Engineering Manager · Fintech",
+    tag: "40 min match",
+    avatarTone: "bg-blue-100 text-blue-800",
+  },
+  {
+    title: "Backlog cleared before client demo",
+    quote:
+      "Our team was overloaded before a client demo. Tech Engi matched a verified engineer who cleared the backlog in two days.",
+    initial: "R",
+    name: "Ranjhana T",
+    role: "Product Lead · SaaS",
+    tag: "2-day sprint",
+    avatarTone: "bg-emerald-100 text-emerald-800",
+  },
+  {
+    title: "Matched to our stack immediately",
+    quote:
+      "We needed quick technical support for a prototype. The matching process was fast and we got someone who understood the requirements right away.",
+    initial: "A",
+    name: "Ankit Sharma",
+    role: "Product Manager",
+    tag: "Prototype",
+    avatarTone: "bg-indigo-100 text-indigo-800",
+  },
+  {
+    title: "Clear briefs & smooth handovers",
+    quote:
+      "From an engineer’s perspective, the platform is well-structured. Requirements are clear, and it’s easy to collaborate without unnecessary confusion.",
+    initial: "SK",
+    name: "Sarah Khan",
+    role: "Verified Software Engineer",
+    tag: "Verified Dev",
+    avatarTone: "bg-rose-100 text-rose-800",
+  },
+  {
+    title: "Reliable milestone payouts",
+    quote:
+      "I’ve worked on multiple projects here. The client expectations are clear, and milestone payments and communication are handled smoothly.",
+    initial: "NV",
+    name: "Neha Verma",
+    role: "Full-Stack Developer",
+    tag: "Milestones",
+    avatarTone: "bg-purple-100 text-purple-800",
+  },
+  {
+    title: "Smooth client-engineer workflow",
+    quote:
+      "The web interface is simple and straightforward. Communication stayed clear throughout the build and the final delivery arrived right on time.",
+    initial: "B",
+    name: "Baisakhi",
+    role: "Startup Founder",
+    tag: "On-time delivery",
+    avatarTone: "bg-teal-100 text-teal-800",
+  },
+  {
+    title: "Saved hours of back-and-forth",
+    quote:
+      "I collaborated on a simulation project and the requirements were very well explained from day one. Everything from scope to delivery was structured.",
+    initial: "RM",
+    name: "Rohit Mehta",
+    role: "Mechanical Engineer",
+    tag: "CAD & Sim",
+    avatarTone: "bg-orange-100 text-orange-800",
+  },
+];
+
 export const NAV = [
   { href: "#how", label: "How it works" },
   { href: "#nashedi", label: "Nashedi AI" },

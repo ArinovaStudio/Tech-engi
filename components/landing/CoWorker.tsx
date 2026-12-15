@@ -2,12 +2,12 @@ import { LINKS } from "@/lib/content";
 
 export default function CoWorker() {
   return (
-    <section id="coworker" className="cv-auto">
+    <section id="coworker" className="cv-auto bg-white">
       <div className="mx-auto max-w-page px-4 py-16 sm:px-6 lg:py-24">
-        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-navy md:grid-cols-[1.7fr_1fr]">
-          <div className="flex flex-col gap-3.5 p-6 sm:p-10">
-            <span className="font-mono text-[0.8rem] text-gold-ink">// 09 co-worker</span>
-            <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-[2.2rem]">Need hands today? Book a Co-Worker.</h2>
+        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-navy bg-white md:grid-cols-[1.7fr_1fr]">
+          <div className="flex flex-col gap-3.5 bg-white p-6 text-ink sm:p-10">
+            <span className="font-mono text-[0.8rem] text-gold-ink">{"// 09 co-worker"}</span>
+            <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-ink sm:text-[2.2rem]">Need hands today? Book a Co-Worker.</h2>
             <p className="text-base text-ink-mute sm:text-[1.05rem]">
               A verified engineer works on your backlog, bugs, features or QA for a solid 12-hour push, and leaves a handover note at the end. No hiring cycle, no contract.
             </p>

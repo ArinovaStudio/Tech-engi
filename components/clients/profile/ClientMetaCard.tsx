@@ -1,15 +1,29 @@
 "use client";
 
 import { Camera, Loader2 } from "lucide-react";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useSWRConfig } from "swr";
 
 export default function ClientMetaCard({ user }: { user: any }) {
-  if (!user) return null;
+  const { mutate: globalMutate } = useSWRConfig();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [image, setImage] = useState(user?.image);
   const [imageLoader, setImageLoader] = useState(false);
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const section = (e as CustomEvent<{ section?: string }>).detail?.section;
+      if (section === "photo") {
+        fileInputRef.current?.click();
+      }
+    };
+    window.addEventListener("open-profile-section", handler);
+    return () => window.removeEventListener("open-profile-section", handler);
+  }, []);
+
+  if (!user) return null;
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -39,6 +53,7 @@ export default function ClientMetaCard({ user }: { user: any }) {
 
       if (data.success) {
         setImage(data.image);
+        globalMutate("/api/profile/completion");
       } else {
         alert(data.message);
       }
@@ -53,7 +68,7 @@ export default function ClientMetaCard({ user }: { user: any }) {
   return (
     <div className="p-6 border border-[var(--border)] rounded-2xl bg-white flex flex-col md:flex-row items-center md:items-start gap-6 shadow-sm dark:bg-card">
       <div id="profile-photo" className="relative shrink-0">
-        <div className="w-24 h-24 rounded-full border-4 border-gray-50 bg-[var(--primary)] text-white flex items-center justify-center text-3xl font-bold overflow-hidden shadow-sm relative">
+        <div className="w-24 h-24 rounded-full border-4 border-gray-50 dark:border-slate-800 bg-[var(--primary)] text-white flex items-center justify-center text-3xl font-bold overflow-hidden shadow-sm relative">
 
           {/* IMAGE */}
           {image ? (
@@ -79,7 +94,7 @@ export default function ClientMetaCard({ user }: { user: any }) {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white border shadow flex items-center justify-center hover:bg-gray-50 dark:bg-card"
+          className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white border border-[var(--border)] text-[var(--text-primary)] shadow flex items-center justify-center hover:bg-gray-50 dark:bg-card dark:hover:bg-slate-800"
         >
           <Camera size={14} />
         </button>

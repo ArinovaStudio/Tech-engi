@@ -42,7 +42,7 @@ export default function DocumentViewer({ url, altText = "Document", className = 
     <div className={`flex flex-col items-center justify-center bg-gray-50 border border-[var(--border)] rounded-lg p-6 ${className} dark:bg-background`}>
       <FileText size={32} className="text-gray-400 mb-2 dark:text-slate-500" />
       <p className="text-sm font-semibold text-[var(--text-secondary)] mb-3">{altText}</p>
-      <a href={url} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-white border border-[var(--border)] rounded-md text-sm font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2 dark:bg-card">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-white border border-[var(--border)] rounded-md text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 dark:bg-card">
         <ExternalLink size={14} /> View Document
       </a>
     </div>

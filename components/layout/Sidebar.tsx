@@ -6,7 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, CreditCard, Users, MessageSquare, LogOut, ChevronLeft, ChevronRight,
   User, UserKeyIcon, FolderKanban, Presentation, Lightbulb, FileUp, Handshake, Bug, Paperclip, Send,
-  Headset, Tag, Link2, X
+  Headset, Tag, Link2, X, FileCheck2
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { dashboardTourSteps } from "@/config/dashboardTourSteps";
@@ -48,6 +48,7 @@ const CLIENT_NAV: NavItem[] = [
 const ENGINEER_NAV: NavItem[] = [
   { label: "Dashboard", icon: <LayoutDashboard size={20} />, href: "/engineer" },
   { label: "Projects", icon: <FolderKanban size={20} />, href: "/engineer/project" },
+  { label: "Resume Checker", icon: <FileCheck2 size={20} />, href: "/engineer/resume-checker" },
   { label: "Message", icon: <MessageSquare size={20} />, href: "/engineer/message" },
   { label: "Payout", icon: <CreditCard size={20} />, href: "/engineer/payout" },
   { label: "Affiliate", icon: <Link2 size={20} />, href: "/engineer/affiliate" },
@@ -63,6 +64,7 @@ function getSidebarDescription(label: string): string {
     "Payout": "Track your payment history and settle any pending advance or final payments.",
     "Profile": "Manage your personal info, profile photo, and payout details.",
     "Projects": "View and manage all projects assigned to you.",
+    "Resume Checker": "Upload your PDF or DOCX resume to get an ATS & recruiter readiness score with ranked fixes.",
     "Client Management": "View and manage all client accounts on the platform.",
     "Engineer Management": "View and manage all engineer accounts and assignments.",
     "Affiliate Links": "Generate referral links for clients or engineers and set their commission.",

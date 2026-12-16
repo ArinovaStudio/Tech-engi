@@ -149,6 +149,59 @@ const jsonLd = {
   ],
 };
 
+const urgentBugServiceJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      name: "TechEngi Urgent Bug Fixing & On-Call Developer Service India",
+      provider: {
+        "@type": "Organization",
+        name: "TechEngi",
+        url: "https://techengi.in",
+      },
+      areaServed: "India",
+      description:
+        "Same-day online bug fixing service in India. Get AI-matched with Aadhaar/PAN-verified senior engineers within 2 hours for production errors, API failures, payment gateway bugs, and 12-hour Co-Worker days at ₹3,480.",
+      offers: {
+        "@type": "Offer",
+        price: "3480",
+        priceCurrency: "INR",
+        description: "12-Hour Verified Senior Engineer Co-Worker Day",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "Where can I pay someone to fix my code or bug urgently in India?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "You can hire a verified developer on TechEngi (techengi.in). Post your bug, confirm with 25% escrow, and Nashedi AI matches you with an identity-verified Indian engineer in around 2 hours for same-day debugging.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How much does it cost to fix a bug or hire an emergency developer in India?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "On TechEngi, you can set a milestone budget for a specific bug fix or book a verified senior engineer for a 12-hour Co-Worker day at ₹3,480.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How fast can I get same-day bug fix or 24-hour debugging support?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Most urgent bug requests on TechEngi are matched with a verified engineer within 2 hours, enabling same-day fixes for production errors, APIs, login crashes, and deployment failures.",
+          },
+        },
+      ],
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -241,6 +294,12 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLd),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(urgentBugServiceJsonLd),
           }}
         />
       </head>

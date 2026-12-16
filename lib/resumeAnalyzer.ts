@@ -22,12 +22,20 @@ export const EXPERIENCE_LEVELS = [
 export type TargetRole = (typeof TARGET_ROLES)[number]["value"];
 export type ExperienceTier = (typeof EXPERIENCE_LEVELS)[number]["value"];
 
-interface RoleSkillSpec {
-  core: { label: string; patterns: RegExp[] }[];
-  bonus: { label: string; patterns: RegExp[] }[];
+interface SkillPattern {
+  label: string;
+  patterns: RegExp[];
 }
 
-const s = (label: string, ...patterns: RegExp[]) => ({ label, patterns });
+interface RoleSkillSpec {
+  core: SkillPattern[];
+  bonus: SkillPattern[];
+}
+
+const s = (label: string, ...patterns: RegExp[]): SkillPattern => ({
+  label,
+  patterns,
+});
 
 const ROLE_SKILLS: Record<TargetRole, RoleSkillSpec> = {
   BACKEND: {
@@ -189,6 +197,62 @@ const ROLE_SKILLS: Record<TargetRole, RoleSkillSpec> = {
   },
 };
 
+// Known technical terms for optional Job Description keyword extraction
+const JD_TECH_DICTIONARY: { label: string; regex: RegExp }[] = [
+  { label: "React", regex: /\breact(?:\.?js)?\b/i },
+  { label: "Next.js", regex: /\bnext(?:\.?js)?\b/i },
+  { label: "TypeScript", regex: /\btypescript\b/i },
+  { label: "JavaScript", regex: /\bjavascript\b/i },
+  { label: "Node.js", regex: /\bnode(?:\.?js)?\b/i },
+  { label: "Express", regex: /\bexpress(?:\.?js)?\b/i },
+  { label: "NestJS", regex: /\bnest\.?js\b/i },
+  { label: "Python", regex: /\bpython\b/i },
+  { label: "Django", regex: /\bdjango\b/i },
+  { label: "FastAPI", regex: /\bfastapi\b/i },
+  { label: "Java", regex: /\bjava\b(?!script)/i },
+  { label: "Spring Boot", regex: /\bspring\s*boot\b/i },
+  { label: "Go", regex: /\bgolang\b|\bgo\b/ },
+  { label: "PostgreSQL", regex: /\bpostgres(?:ql)?\b/i },
+  { label: "MySQL", regex: /\bmysql\b/i },
+  { label: "MongoDB", regex: /\bmongodb\b/i },
+  { label: "Prisma", regex: /\bprisma\b/i },
+  { label: "Redis", regex: /\bredis\b/i },
+  { label: "GraphQL", regex: /\bgraphql\b/i },
+  { label: "REST API", regex: /\brest(?:ful)?\b/i },
+  { label: "Docker", regex: /\bdocker\b/i },
+  { label: "Kubernetes", regex: /\bkubernetes\b|\bk8s\b/i },
+  { label: "AWS", regex: /\baws\b/i },
+  { label: "GCP", regex: /\bgcp\b/i },
+  { label: "Azure", regex: /\bazure\b/i },
+  { label: "Terraform", regex: /\bterraform\b/i },
+  { label: "CI/CD", regex: /\bci\/?cd\b/i },
+  { label: "Git", regex: /\bgit\b/i },
+  { label: "Tailwind CSS", regex: /\btailwind\b/i },
+  { label: "Redux", regex: /\bredux\b/i },
+  { label: "Kafka", regex: /\bkafka\b/i },
+  { label: "RabbitMQ", regex: /\brabbitmq\b/i },
+  { label: "Microservices", regex: /\bmicroservices?\b/i },
+  { label: "WebSockets", regex: /\bwebsockets?|socket\.?io\b/i },
+  { label: "PyTorch", regex: /\bpytorch\b/i },
+  { label: "TensorFlow", regex: /\btensorflow\b/i },
+  { label: "LangChain", regex: /\blangchain\b/i },
+  { label: "RAG", regex: /\brag\b/i },
+  { label: "LLM", regex: /\bllms?\b/i },
+  { label: "Playwright", regex: /\bplaywright\b/i },
+  { label: "Cypress", regex: /\bcypress\b/i },
+  { label: "Jest", regex: /\bjest\b/i },
+  { label: "Flutter", regex: /\bflutter\b/i },
+  { label: "React Native", regex: /\breact\s*native\b/i },
+  { label: "Swift", regex: /\bswift\b/i },
+  { label: "Kotlin", regex: /\bkotlin\b/i },
+  { label: "Firebase", regex: /\bfirebase\b/i },
+  { label: "Figma", regex: /\bfigma\b/i },
+  { label: "STM32", regex: /\bstm32\b/i },
+  { label: "ESP32", regex: /\besp32\b/i },
+  { label: "FreeRTOS", regex: /\bfreertos|rtos\b/i },
+  { label: "Linux", regex: /\blinux\b/i },
+];
+
 export interface CategoryBreakdown {
   key: "proof" | "roleMatch" | "ats" | "impact" | "basics";
   label: string;
@@ -220,12 +284,31 @@ export interface ResumeAnalysisReport {
     matchedCore: string[];
     matchedBonus: string[];
     missingCore: string[];
+    unprovenSkills: string[];
     coveragePercent: number;
   };
+  jdMatch: {
+    provided: boolean;
+    matchPercent: number;
+    matchedKeywords: string[];
+    missingKeywords: string[];
+  };
   wordingInsights: {
+    bulletCount: number;
+    strongVerbPercent: number;
     strongVerbCount: number;
     metricCount: number;
     weakPhrases: { phrase: string; count: number; suggestion: string }[];
+    weakBullets: { original: string; rewriteHint: string }[];
+    typosFound: { wrong: string; correct: string }[];
+    firstPersonCount: number;
+  };
+  atsAudit: {
+    sectionsDetected: string[];
+    missingSections: string[];
+    singleColumn: boolean;
+    textPreview: string;
+    isLikelyNotResume: boolean;
   };
   detectedLinks: {
     github: string[];
@@ -272,6 +355,9 @@ const STRONG_VERBS = [
   "accelerated",
   "cut",
   "eliminated",
+  "spearheaded",
+  "streamlined",
+  "authored",
 ];
 
 const WEAK_PHRASES: { regex: RegExp; label: string; suggestion: string }[] = [
@@ -298,14 +384,130 @@ const WEAK_PHRASES: { regex: RegExp; label: string; suggestion: string }[] = [
   {
     regex: /\btasked\s+with\b/gi,
     label: "Tasked with",
-    suggestion: 'Describe what you shipped rather than what you were assigned.',
+    suggestion: "Describe what you shipped rather than what you were assigned.",
   },
   {
     regex: /\binvolved\s+in\b/gi,
     label: "Involved in",
-    suggestion: 'Specify the exact module, API, or optimization you delivered.',
+    suggestion: "Specify the exact module, API, or optimization you delivered.",
   },
 ];
+
+const COMMON_TYPOS: [RegExp, string, string][] = [
+  [/\bexperiance\b/i, "experiance", "experience"],
+  [/\brecieved\b/i, "recieved", "received"],
+  [/\bmanagment\b/i, "managment", "management"],
+  [/\bseperate\b/i, "seperate", "separate"],
+  [/\boccured\b/i, "occured", "occurred"],
+  [/\buntill\b/i, "untill", "until"],
+  [/\bacheived\b/i, "acheived", "achieved"],
+  [/\bdevelopement\b/i, "developement", "development"],
+  [/\blangauge\b/i, "langauge", "language"],
+  [/\bdatabse\b/i, "databse", "database"],
+  [/\bjavscript\b/i, "javscript", "JavaScript"],
+  [/\btypescipt\b/i, "typescipt", "TypeScript"],
+  [/\bpyhton\b/i, "pyhton", "Python"],
+  [/\bpostgress\b/i, "postgress", "PostgreSQL"],
+  [/\bgithb\b/i, "githb", "GitHub"],
+  [/\blinkdin\b/i, "linkdin", "LinkedIn"],
+];
+
+type SectionKey =
+  | "header"
+  | "summary"
+  | "experience"
+  | "projects"
+  | "skills"
+  | "education"
+  | "other";
+
+function segmentResumeSections(lines: string[]) {
+  const sections: Record<SectionKey, string[]> = {
+    header: [],
+    summary: [],
+    experience: [],
+    projects: [],
+    skills: [],
+    education: [],
+    other: [],
+  };
+  const foundLabels = new Set<string>();
+  let current: SectionKey = "header";
+
+  for (const line of lines) {
+    const cleanHeading = line
+      .replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, "")
+      .trim();
+    const isShortHeading = cleanHeading.length > 0 && cleanHeading.length <= 36;
+
+    if (isShortHeading) {
+      if (
+        /^(?:work\s+experience|experience|employment|internships?|career\s+history|professional\s+experience)$/i.test(
+          cleanHeading
+        )
+      ) {
+        current = "experience";
+        foundLabels.add("Experience");
+        continue;
+      }
+      if (
+        /^(?:projects?|personal\s+projects?|key\s+projects?|academic\s+projects?|selected\s+projects?)$/i.test(
+          cleanHeading
+        )
+      ) {
+        current = "projects";
+        foundLabels.add("Projects");
+        continue;
+      }
+      if (
+        /^(?:skills?|technical\s+skills?|tech\s+stack|core\s+competencies|tools\s*&?\s*technologies)$/i.test(
+          cleanHeading
+        )
+      ) {
+        current = "skills";
+        foundLabels.add("Skills");
+        continue;
+      }
+      if (/^(?:education|academics?|qualifications?)$/i.test(cleanHeading)) {
+        current = "education";
+        foundLabels.add("Education");
+        continue;
+      }
+      if (/^(?:summary|profile|about\s+me|objective|career\s+objective)$/i.test(cleanHeading)) {
+        current = "summary";
+        foundLabels.add("Summary");
+        continue;
+      }
+      if (
+        /^(?:achievements?|certifications?|awards?|honors?|publications?|open\s+source)$/i.test(
+          cleanHeading
+        )
+      ) {
+        current = "other";
+        foundLabels.add("Achievements / Certifications");
+        continue;
+      }
+    }
+
+    sections[current].push(line);
+  }
+
+  return { sections, foundLabels };
+}
+
+function extractBullets(lines: string[]): string[] {
+  const bullets: string[] = [];
+  const bulletPrefix = /^[•▪◦‣–—*\-→]\s*/;
+  const verbPrefix = new RegExp(`^(?:${STRONG_VERBS.join("|")}|worked|responsible|helped|assisted|tasked|involved)\\b`, "i");
+
+  for (const line of lines) {
+    if (line.length < 18) continue;
+    if (bulletPrefix.test(line) || verbPrefix.test(line)) {
+      bullets.push(line.replace(bulletPrefix, "").trim());
+    }
+  }
+  return bullets;
+}
 
 function classifyLinks(urls: string[]) {
   const github: string[] = [];
@@ -315,18 +517,28 @@ function classifyLinks(urls: string[]) {
 
   for (const raw of urls) {
     const u = raw.toLowerCase();
-    if (u.includes("github.com") || u.includes("gitlab.com") || u.includes("bitbucket.org")) {
+    if (
+      u.includes("github.com") ||
+      u.includes("gitlab.com") ||
+      u.includes("bitbucket.org")
+    ) {
       github.push(raw);
     } else if (u.includes("linkedin.com")) {
       linkedin.push(raw);
     } else if (
-      /\.(vercel\.app|netlify\.app|onrender\.com|herokuapp\.com|github\.io|fly\.dev|railway\.app|web\.app)/i.test(u) ||
+      /\.(vercel\.app|netlify\.app|onrender\.com|herokuapp\.com|github\.io|fly\.dev|railway\.app|web\.app)/i.test(
+        u
+      ) ||
       u.includes("play.google.com") ||
       u.includes("apps.apple.com") ||
       u.includes("figma.com")
     ) {
       liveDemos.push(raw);
-    } else if (!u.includes("w3.org") && !u.includes("schemas.") && !u.includes("adobe.com")) {
+    } else if (
+      !u.includes("w3.org") &&
+      !u.includes("schemas.") &&
+      !u.includes("adobe.com")
+    ) {
       portfolio.push(raw);
     }
   }
@@ -349,7 +561,8 @@ function statusOf(score: number, max: number): "strong" | "fair" | "weak" {
 export function analyzeResume(
   parsed: ParsedResume,
   targetRole: TargetRole,
-  experienceLevel: ExperienceTier
+  experienceLevel: ExperienceTier,
+  jobDescription?: string
 ): ResumeAnalysisReport {
   const roleLabel =
     TARGET_ROLES.find((r) => r.value === targetRole)?.label || targetRole;
@@ -361,23 +574,53 @@ export function analyzeResume(
   const lower = text.toLowerCase();
   const lines = parsed.lines;
 
+  const { sections, foundLabels } = segmentResumeSections(lines);
+  const workAndProjectText = [
+    ...sections.experience,
+    ...sections.projects,
+    ...sections.other,
+  ].join("\n");
+  const auditBullets = extractBullets([
+    ...sections.experience,
+    ...sections.projects,
+    ...(sections.experience.length === 0 && sections.projects.length === 0
+      ? lines
+      : []),
+  ]);
+
   const links = classifyLinks(parsed.urls);
   const candidateFixes: ResumeFix[] = [];
   const strengths: string[] = [];
+
+  // Guard: non-resume upload check
+  const hasEmail = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(text);
+  const hasAnySection =
+    foundLabels.size > 0 ||
+    /\b(?:education|skills?|projects?|experience)\b/i.test(text);
+  const isLikelyNotResume = !parsed.isScannedOrEmpty && !hasEmail && !hasAnySection;
 
   // -------------------------------------------------------------------------
   // 1. PROOF OF WORK (30 pts)
   // -------------------------------------------------------------------------
   let proofScore = 0;
-  const hasGithubProfileOrRepo = links.github.length > 0 || /\bgithub\.com\/[a-z0-9_-]+/i.test(text);
-  const hasSpecificRepoLink = links.github.some((g) => /github\.com\/[^/]+\/[^/\s]+/i.test(g));
+  const hasGithubProfileOrRepo =
+    links.github.length > 0 || /\bgithub\.com\/[a-z0-9_-]+/i.test(text);
+  const hasSpecificRepoLink = links.github.some((g) =>
+    /github\.com\/[^/]+\/[^/\s]+/i.test(g)
+  );
   const hasLiveDemo =
     links.liveDemos.length > 0 ||
     links.portfolio.length > 0 ||
     /\b(?:live\s*(?:demo|link|url|site)|deployed\s+(?:on|at))\b/i.test(text);
 
-  const hasProjectsSection = /\b(?:projects?|personal\s+projects?|key\s+projects?|builds?)\b/i.test(text);
-  const hasExperienceOrInternship = /\b(?:experience|intern(?:ship)?|employment|work\s+history|freelance|open[- ]source|hackathon)\b/i.test(text);
+  const hasProjectsSection =
+    foundLabels.has("Projects") ||
+    /\b(?:projects?|personal\s+projects?|key\s+projects?|builds?)\b/i.test(text);
+  const hasExperienceOrInternship =
+    foundLabels.has("Experience") ||
+    /\b(?:experience|intern(?:ship)?|employment|work\s+history|freelance|open[- ]source|hackathon)\b/i.test(
+      text
+    );
 
   // GitHub (max 8)
   if (hasSpecificRepoLink) {
@@ -407,7 +650,10 @@ export function analyzeResume(
   }
 
   // Live deployed links (max 9)
-  if (links.liveDemos.length >= 2 || (links.liveDemos.length >= 1 && links.portfolio.length >= 1)) {
+  if (
+    links.liveDemos.length >= 2 ||
+    (links.liveDemos.length >= 1 && links.portfolio.length >= 1)
+  ) {
     proofScore += 9;
     strengths.push("Has live deployed project links recruiters can click and test.");
   } else if (hasLiveDemo) {
@@ -435,7 +681,11 @@ export function analyzeResume(
 
   // Projects depth (max 7)
   const techMentionInProjects =
-    (text.match(/\b(?:github|live|demo|built|developed|architected|stack|tech)\b/gi) || []).length;
+    (
+      text.match(
+        /\b(?:github|live|demo|built|developed|architected|stack|tech|api|database|deployed)\b/gi
+      ) || []
+    ).length;
   if (hasProjectsSection && techMentionInProjects >= 4) {
     proofScore += 7;
   } else if (hasProjectsSection) {
@@ -461,8 +711,39 @@ export function analyzeResume(
     });
   }
 
-  // Experience / Internships / OSS (max 6)
-  if (hasExperienceOrInternship) {
+  // Experience / Internships / Dates (max 6)
+  const hasDateRange =
+    /\b(?:20\d{2})\s*(?:[-–—to]+)\s*(?:20\d{2}|present|current|now)\b/i.test(
+      text
+    ) ||
+    /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+20\d{2}\b/i.test(
+      text
+    );
+
+  if (experienceLevel !== "FRESHER") {
+    if (foundLabels.has("Experience") && hasDateRange) {
+      proofScore += 6;
+    } else if (hasExperienceOrInternship) {
+      proofScore += 3;
+      candidateFixes.push({
+        id: "proof-exp-dates",
+        category: "Proof of Work",
+        title: "Add clear Experience section with dates",
+        description: `For ${expLabel}, include an Experience section with company names, role titles, and month/year ranges.`,
+        potentialGain: 3,
+        severity: "medium",
+      });
+    } else {
+      candidateFixes.push({
+        id: "proof-no-exp-section",
+        category: "Proof of Work",
+        title: "Missing Work Experience section",
+        description: `At ${expLabel}, recruiters expect a dedicated Experience section detailing production systems you owned.`,
+        potentialGain: 6,
+        severity: "high",
+      });
+    }
+  } else if (hasExperienceOrInternship) {
     proofScore += 6;
   } else {
     candidateFixes.push({
@@ -479,16 +760,26 @@ export function analyzeResume(
   proofScore = Math.min(30, proofScore);
 
   // -------------------------------------------------------------------------
-  // 2. ROLE MATCH (25 pts)
+  // 2. ROLE MATCH + SKILL GROUNDING + OPTIONAL JD MATCH (25 pts)
   // -------------------------------------------------------------------------
   const spec = ROLE_SKILLS[targetRole];
   const matchedCore: string[] = [];
   const missingCore: string[] = [];
   const matchedBonus: string[] = [];
+  const unprovenSkills: string[] = [];
+
+  const checkTextForProof =
+    workAndProjectText.length >= 60 ? workAndProjectText : text;
 
   for (const item of spec.core) {
     if (item.patterns.some((p) => p.test(text))) {
       matchedCore.push(item.label);
+      if (
+        workAndProjectText.length >= 60 &&
+        !item.patterns.some((p) => p.test(checkTextForProof))
+      ) {
+        unprovenSkills.push(item.label);
+      }
     } else {
       missingCore.push(item.label);
     }
@@ -499,21 +790,33 @@ export function analyzeResume(
     }
   }
 
-  const coreRatio = spec.core.length > 0 ? matchedCore.length / spec.core.length : 1;
-  const bonusRatio = spec.bonus.length > 0 ? matchedBonus.length / spec.bonus.length : 1;
-  const roleMatchScore = Math.min(
+  // Grounding bonus: penalize slightly if skills are only listed without project/experience proof
+  const coreRatio =
+    spec.core.length > 0 ? matchedCore.length / spec.core.length : 1;
+  const provenCount = matchedCore.length - unprovenSkills.length;
+  const provenRatio =
+    matchedCore.length > 0 ? provenCount / matchedCore.length : 1;
+  const bonusRatio =
+    spec.bonus.length > 0 ? matchedBonus.length / spec.bonus.length : 1;
+
+  // 16 pts core presence + 4 pts project/work grounding + 5 pts ecosystem bonus
+  let roleMatchScore = Math.min(
     25,
-    Math.round(coreRatio * 19 + Math.min(1, bonusRatio * 1.25) * 6)
+    Math.round(
+      coreRatio * 16 +
+        coreRatio * provenRatio * 4 +
+        Math.min(1, bonusRatio * 1.25) * 5
+    )
   );
   const coveragePercent = Math.round(coreRatio * 100);
 
-  if (coreRatio >= 0.7) {
+  if (coreRatio >= 0.7 && unprovenSkills.length <= 2) {
     strengths.push(
       `Strong ${roleLabel} skill coverage (${matchedCore.slice(0, 4).join(", ")}).`
     );
   }
   if (missingCore.length > 0) {
-    const roleGap = 25 - roleMatchScore;
+    const roleGap = Math.max(2, 25 - roleMatchScore);
     candidateFixes.push({
       id: "role-missing-skills",
       category: "Role Match",
@@ -521,38 +824,94 @@ export function analyzeResume(
       description: `Add or showcase hands-on work with: ${missingCore
         .slice(0, 4)
         .join(", ")}.`,
-      potentialGain: Math.max(2, roleGap),
+      potentialGain: roleGap,
       severity: roleGap >= 10 ? "high" : "medium",
     });
   }
+  if (unprovenSkills.length >= 2) {
+    candidateFixes.push({
+      id: "role-unproven-skills",
+      category: "Role Match",
+      title: "Prove listed skills inside Projects / Experience",
+      description: `These skills appear in your Skills list but aren't mentioned in any project or work bullet: ${unprovenSkills
+        .slice(0, 4)
+        .join(", ")}.`,
+      potentialGain: Math.min(4, unprovenSkills.length),
+      severity: "medium",
+    });
+  }
+
+  // Optional Job Description (JD) Keyword Match
+  const jdClean = (jobDescription || "").trim();
+  const jdProvided = jdClean.length >= 20;
+  const jdMatched: string[] = [];
+  const jdMissing: string[] = [];
+
+  if (jdProvided) {
+    for (const kw of JD_TECH_DICTIONARY) {
+      if (kw.regex.test(jdClean)) {
+        if (kw.regex.test(text)) jdMatched.push(kw.label);
+        else jdMissing.push(kw.label);
+      }
+    }
+    const jdTotal = jdMatched.length + jdMissing.length;
+    const jdRatio = jdTotal > 0 ? jdMatched.length / jdTotal : 1;
+
+    if (jdTotal >= 3 && jdMissing.length > 0) {
+      // Gently reflect JD alignment if a JD was explicitly provided
+      roleMatchScore = Math.max(
+        0,
+        Math.min(25, Math.round(roleMatchScore * 0.75 + jdRatio * 25 * 0.25))
+      );
+      candidateFixes.push({
+        id: "jd-missing-keywords",
+        category: "Role Match",
+        title: `Missing ${jdMissing.length} keywords from your target JD`,
+        description: `The pasted job description asks for: ${jdMissing
+          .slice(0, 5)
+          .join(", ")}. Tailor your bullets if you have worked with them.`,
+        potentialGain: Math.min(6, Math.max(2, Math.round((1 - jdRatio) * 8))),
+        severity: jdRatio < 0.5 ? "high" : "medium",
+      });
+    }
+  }
+
+  const jdTotalCount = jdMatched.length + jdMissing.length;
+  const jdMatchPercent = jdProvided
+    ? jdTotalCount > 0
+      ? Math.round((jdMatched.length / jdTotalCount) * 100)
+      : 100
+    : 0;
 
   // -------------------------------------------------------------------------
   // 3. ATS READABILITY (20 pts)
   // -------------------------------------------------------------------------
   let atsScore = 0;
 
-  // Section headings (max 7)
-  const sectionsFound = [
-    /\b(?:skills?|technical\s+skills?|tech\s+stack)\b/i.test(text),
-    /\b(?:projects?|work|experience|internships?)\b/i.test(text),
-    /\b(?:education|academic|degree|b\.?tech|b\.?e\.?|b\.?sc|m\.?tech|mca)\b/i.test(text),
-    /\b(?:summary|profile|objective|achievements?|certifications?)\b/i.test(text),
-  ].filter(Boolean).length;
+  const expectedSections = ["Experience", "Projects", "Skills", "Education"];
+  const sectionsDetected = expectedSections.filter(
+    (label) =>
+      foundLabels.has(label) ||
+      new RegExp(`\\b${label}\\b`, "i").test(text)
+  );
+  const missingSections = expectedSections.filter(
+    (label) => !sectionsDetected.includes(label)
+  );
 
-  atsScore += Math.min(7, sectionsFound * 2);
-  if (sectionsFound <= 2) {
+  atsScore += Math.min(7, sectionsDetected.length * 2);
+  if (sectionsDetected.length <= 2) {
     candidateFixes.push({
       id: "ats-headings",
       category: "ATS Readability",
       title: "Use standard ATS section headings",
-      description:
-        'Use clear headings like "Experience", "Projects", "Skills", and "Education" so automated parsers classify sections reliably.',
-      potentialGain: 7 - Math.min(7, sectionsFound * 2),
+      description: `Missing standard headings (${missingSections.join(
+        ", "
+      )}). Clear section headers help ATS parsers classify your resume reliably.`,
+      potentialGain: 7 - Math.min(7, sectionsDetected.length * 2),
       severity: "medium",
     });
   }
 
-  // Single-column & table check (max 7)
   if (parsed.isScannedOrEmpty) {
     atsScore = 2;
     candidateFixes.push({
@@ -560,7 +919,7 @@ export function analyzeResume(
       category: "ATS Readability",
       title: "Resume text could not be extracted cleanly",
       description:
-        "This file looks scanned, image-based, or uses custom vector outlines (common in Canva/Figma exports). Re-export as a text-selectable single-column PDF or DOCX.",
+        "This file looks scanned, image-based, or uses outlined graphics (common in Canva/Figma exports). Re-export as a text-selectable single-column PDF or DOCX.",
       potentialGain: 16,
       severity: "high",
     });
@@ -574,7 +933,7 @@ export function analyzeResume(
           ? "Table-heavy layout detected"
           : "Multi-column layout detected",
       description:
-        "Many ATS parsers read multi-column or table-based templates (e.g., Canva) out of order. Switch to a clean single-column layout.",
+        "Many ATS parsers read multi-column or table-based templates out of order. Switch to a clean single-column layout.",
       potentialGain: 5,
       severity: "high",
     });
@@ -583,7 +942,6 @@ export function analyzeResume(
     strengths.push("Clean single-column structure that ATS parsers read in order.");
   }
 
-  // Text hygiene & density (max 6)
   if (!parsed.isScannedOrEmpty) {
     if (parsed.garbageRatio < 0.04) {
       atsScore += 3;
@@ -630,11 +988,10 @@ export function analyzeResume(
   atsScore = Math.min(20, atsScore);
 
   // -------------------------------------------------------------------------
-  // 4. IMPACT WORDING (15 pts)
+  // 4. IMPACT WORDING & BULLET AUDIT (15 pts)
   // -------------------------------------------------------------------------
   let impactScore = 0;
 
-  // Quantified metrics (numbers with impact units, excluding years like 2024/2025 or phone digits)
   const metricMatches =
     text.match(
       /\b\d+(?:\.\d+)?\+?\s*(?:%|ms|sec|s\b|x\b|k\b|m\b|(?:daily\s+|monthly\s+|active\s+|concurrent\s+)?(?:users?|requests?|rps|qps|hrs?|hours?|days?|clients?|projects?|downloads?|stars?))|(?:₹|\$)\s*\d+/gi
@@ -667,12 +1024,21 @@ export function analyzeResume(
     });
   }
 
-  // Strong action verbs (max 5)
+  const strongVerbRegex = new RegExp(`^(${STRONG_VERBS.join("|")})\\b`, "i");
+  const bulletsWithStrongVerb = auditBullets.filter((b) =>
+    strongVerbRegex.test(b)
+  ).length;
+  const strongVerbPercent =
+    auditBullets.length > 0
+      ? Math.round((bulletsWithStrongVerb / auditBullets.length) * 100)
+      : 0;
+
   const matchedVerbs = STRONG_VERBS.filter((v) =>
     new RegExp(`\\b${v}\\b`, "i").test(text)
   );
   const strongVerbCount = matchedVerbs.length;
-  if (strongVerbCount >= 5) {
+
+  if (strongVerbCount >= 5 && (auditBullets.length === 0 || strongVerbPercent >= 50)) {
     impactScore += 5;
   } else if (strongVerbCount >= 2) {
     impactScore += 3;
@@ -698,8 +1064,12 @@ export function analyzeResume(
     });
   }
 
-  // Weak passive phrases check (max 4)
-  const detectedWeakPhrases: { phrase: string; count: number; suggestion: string }[] = [];
+  // Weak passive phrases & weak bullets quoted back
+  const detectedWeakPhrases: {
+    phrase: string;
+    count: number;
+    suggestion: string;
+  }[] = [];
   let weakTotal = 0;
   for (const wp of WEAK_PHRASES) {
     const hits = text.match(wp.regex);
@@ -713,26 +1083,62 @@ export function analyzeResume(
     }
   }
 
-  if (weakTotal === 0) {
-    impactScore += 4;
-  } else if (weakTotal <= 2) {
-    impactScore += 2;
-    const topWeak = detectedWeakPhrases[0];
-    candidateFixes.push({
-      id: "impact-passive-some",
-      category: "Impact Wording",
-      title: `"${topWeak.phrase}" ×${topWeak.count} detected`,
-      description: `${topWeak.suggestion}`,
-      potentialGain: 2,
-      severity: "low",
+  const weakBullets: { original: string; rewriteHint: string }[] = [];
+  const firstPersonHits =
+    text.match(/\b(?:I\s+(?:built|worked|created|developed|helped|managed)|my\s+role)\b/g) ||
+    [];
+  const firstPersonCount = firstPersonHits.length;
+
+  for (const b of auditBullets) {
+    if (weakBullets.length >= 4) break;
+    const matchedWeak = WEAK_PHRASES.find((wp) => {
+      wp.regex.lastIndex = 0;
+      return wp.regex.test(b);
     });
+    if (matchedWeak) {
+      weakBullets.push({
+        original: b.slice(0, 140),
+        rewriteHint: matchedWeak.suggestion,
+      });
+    } else if (
+      !/\d/.test(b) &&
+      b.split(/\s+/).length >= 6 &&
+      !/^(?:built|architected|engineered|reduced|improved|automated)/i.test(b)
+    ) {
+      weakBullets.push({
+        original: b.slice(0, 140),
+        rewriteHint:
+          'Add what you built + tech used + measurable impact (e.g., "...cutting load time by 35%").',
+      });
+    }
+  }
+
+  if (weakTotal === 0 && firstPersonCount === 0) {
+    impactScore += 4;
+  } else if (weakTotal <= 2 && firstPersonCount <= 1) {
+    impactScore += 2;
+    if (detectedWeakPhrases[0]) {
+      const topWeak = detectedWeakPhrases[0];
+      candidateFixes.push({
+        id: "impact-passive-some",
+        category: "Impact Wording",
+        title: `"${topWeak.phrase}" ×${topWeak.count} detected`,
+        description: topWeak.suggestion,
+        potentialGain: 2,
+        severity: "low",
+      });
+    }
   } else {
     const topWeak = detectedWeakPhrases[0];
     candidateFixes.push({
       id: "impact-passive-many",
       category: "Impact Wording",
-      title: `Passive wording ("${topWeak.phrase}" ×${topWeak.count})`,
-      description: `Found ${weakTotal} passive phrases across bullets. Say what you built and what it did: "Built a REST API used by 200 students".`,
+      title: topWeak
+        ? `Passive wording ("${topWeak.phrase}" ×${topWeak.count})`
+        : "Remove first-person pronouns in bullets",
+      description: topWeak
+        ? `Found ${weakTotal} passive phrases across bullets. Say what you built and what it did: "Built a REST API used by 200 students".`
+        : 'Omit "I" or "my" in resume bullets and start directly with a strong action verb.',
       potentialGain: 4,
       severity: "medium",
     });
@@ -744,8 +1150,10 @@ export function analyzeResume(
   // 5. BASICS (10 pts)
   // -------------------------------------------------------------------------
   let basicsScore = 0;
-  const hasEmail = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(text);
-  const hasPhone = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,5}/.test(text);
+  const hasPhone =
+    /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,5}/.test(
+      text
+    );
   const hasLinkedinOrPortfolio =
     links.linkedin.length > 0 ||
     links.portfolio.length > 0 ||
@@ -757,7 +1165,8 @@ export function analyzeResume(
       id: "basics-email",
       category: "Basics",
       title: "Missing clickable email address",
-      description: "Include a professional email address clearly at the top of your resume.",
+      description:
+        "Include a professional email address clearly at the top of your resume.",
       potentialGain: 3,
       severity: "high",
     });
@@ -769,7 +1178,8 @@ export function analyzeResume(
       id: "basics-phone",
       category: "Basics",
       title: "Missing phone number",
-      description: "Add a reachable phone number in the header so recruiters can call directly.",
+      description:
+        "Add a reachable phone number in the header so recruiters can call directly.",
       potentialGain: 2,
       severity: "medium",
     });
@@ -788,7 +1198,9 @@ export function analyzeResume(
   }
 
   const maxRecommendedPages =
-    experienceLevel === "FRESHER" || experienceLevel === "ONE_TO_TWO_YEARS" ? 1 : 2;
+    experienceLevel === "FRESHER" || experienceLevel === "ONE_TO_TWO_YEARS"
+      ? 1
+      : 2;
   if (parsed.pageCount <= maxRecommendedPages) {
     basicsScore += 2;
   } else {
@@ -796,22 +1208,36 @@ export function analyzeResume(
     candidateFixes.push({
       id: "basics-pages",
       category: "Basics",
-      title: `Trim length from ${parsed.pageCount} pages to ${maxRecommendedPages} page${maxRecommendedPages > 1 ? "s" : ""}`,
+      title: `Trim length from ${parsed.pageCount} pages to ${maxRecommendedPages} page${
+        maxRecommendedPages > 1 ? "s" : ""
+      }`,
       description: `For ${expLabel}, a crisp ${maxRecommendedPages}-page resume keeps recruiter attention on your strongest work.`,
       potentialGain: 1,
       severity: "low",
     });
   }
 
-  const hasPlaceholder = /\b(?:lorem\s+ipsum|your\s+name|insert\s+here|xxx+)\b/i.test(text);
-  if (!hasPlaceholder && lines.length >= 8) {
+  // Typos & placeholder check
+  const typosFound: { wrong: string; correct: string }[] = [];
+  for (const [rx, wrong, correct] of COMMON_TYPOS) {
+    if (rx.test(text)) typosFound.push({ wrong, correct });
+  }
+  const hasPlaceholder = /\b(?:lorem\s+ipsum|your\s+name|insert\s+here|xxx+)\b/i.test(
+    text
+  );
+
+  if (!hasPlaceholder && typosFound.length === 0 && lines.length >= 8) {
     basicsScore += 1;
-  } else if (hasPlaceholder) {
+  } else if (hasPlaceholder || typosFound.length > 0) {
     candidateFixes.push({
-      id: "basics-placeholder",
+      id: "basics-typos",
       category: "Basics",
-      title: "Template placeholder text detected",
-      description: "Remove leftover template placeholders before sharing with recruiters.",
+      title: hasPlaceholder
+        ? "Template placeholder text detected"
+        : `Spelling typo detected ("${typosFound[0].wrong}")`,
+      description: hasPlaceholder
+        ? "Remove leftover template placeholders before sharing with recruiters."
+        : `Fix spelling: "${typosFound[0].wrong}" → "${typosFound[0].correct}".`,
       potentialGain: 1,
       severity: "high",
     });
@@ -880,14 +1306,12 @@ export function analyzeResume(
     },
   ];
 
-  // Sort fixes by highest potential point gain
   const sortedFixes = [...candidateFixes].sort(
     (a, b) => b.potentialGain - a.potentialGain
   );
   const topFixes = sortedFixes.slice(0, 3);
   const allTips = sortedFixes.slice(3);
 
-  // Gap-first headline (never promise jobs or packages)
   let headline = "Recruiter-ready engineering resume";
   let summary =
     "Your resume pairs clear proof of work with strong role alignment and clean ATS structure.";
@@ -896,6 +1320,10 @@ export function analyzeResume(
     headline = "ATS cannot read this file";
     summary =
       "No selectable text was extracted. Export your resume as a single-column text-based PDF or DOCX so recruiters and ATS tools can read it.";
+  } else if (isLikelyNotResume) {
+    headline = "Are you sure this is a resume?";
+    summary =
+      "Standard resume signals (contact email and sections like Skills, Projects, Education) were missing. Check the ATS Text Preview tab to inspect what was extracted.";
   } else if (overallScore >= 85) {
     headline = "Recruiter-ready resume with strong proof";
     summary =
@@ -939,12 +1367,18 @@ export function analyzeResume(
 
   if (strengths.length === 0) {
     strengths.push(
-      `Successfully parsed ${parsed.wordCount} words across ${parsed.pageCount} page${parsed.pageCount === 1 ? "" : "s"}.`
+      `Successfully parsed ${parsed.wordCount} words across ${parsed.pageCount} page${
+        parsed.pageCount === 1 ? "" : "s"
+      }.`
     );
   }
 
   const grade: ResumeAnalysisReport["grade"] =
-    overallScore >= 80 ? "Strong" : overallScore >= 55 ? "Needs Work" : "Critical Gaps";
+    overallScore >= 80
+      ? "Strong"
+      : overallScore >= 55
+      ? "Needs Work"
+      : "Critical Gaps";
 
   return {
     overallScore,
@@ -959,12 +1393,31 @@ export function analyzeResume(
       matchedCore,
       matchedBonus,
       missingCore,
+      unprovenSkills,
       coveragePercent,
     },
+    jdMatch: {
+      provided: jdProvided,
+      matchPercent: jdMatchPercent,
+      matchedKeywords: jdMatched,
+      missingKeywords: jdMissing,
+    },
     wordingInsights: {
+      bulletCount: auditBullets.length,
+      strongVerbPercent,
       strongVerbCount,
       metricCount,
       weakPhrases: detectedWeakPhrases,
+      weakBullets,
+      typosFound,
+      firstPersonCount,
+    },
+    atsAudit: {
+      sectionsDetected,
+      missingSections,
+      singleColumn: !parsed.hasMultipleColumns && parsed.tableCount < 2,
+      textPreview: parsed.textPreview,
+      isLikelyNotResume,
     },
     detectedLinks: links,
     meta: {

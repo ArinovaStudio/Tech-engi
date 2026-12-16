@@ -346,14 +346,14 @@ export default function PrivacyPolicy() {
                   <span className="font-semibold text-gray-900">
                     Support:
                   </span>{" "}
-                  techengi@tsquarey.tech
+                  support@techengi.in
                 </p>
 
                 <p>
                   <span className="font-semibold text-gray-900">
                     Website:
                   </span>{" "}
-                  https://techengi.tsquarey.store
+                  https://techengi.in
                 </p>
               </div>
             </section>

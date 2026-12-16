@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
     const file = formData.get("resume") as File | null;
     const rawRole = String(formData.get("targetRole") || "BACKEND");
     const rawExp = String(formData.get("experienceLevel") || "FRESHER");
+    const jobDescription = String(formData.get("jobDescription") || "").slice(0, 4000);
 
     if (!file || typeof file === "string") {
       return NextResponse.json(
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const parsed = parseResumeFile(buffer, file.name);
-    const report = analyzeResume(parsed, validRole, validExp);
+    const report = analyzeResume(parsed, validRole, validExp, jobDescription);
 
     return NextResponse.json({ success: true, report }, { status: 200 });
   } catch (err: unknown) {

@@ -270,8 +270,8 @@ export default function TermsAndConditionsPage() {
             <p>
               <strong>Tech Engi</strong>
             </p>
-            <p>Support: techengi@tsquarey.tech</p>
-            <p>Website: https://techengi.tsquarey.store</p>
+            <p>Support: support@techengi.in</p>
+            <p>Website: https://techengi.in</p>
           </div>
         </>
       ),

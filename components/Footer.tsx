@@ -19,7 +19,7 @@ const Footer = () => {
 
   return (
     <footer className="w-full bg-background font-inter overflow-hidden transition-colors duration-300">
-      
+
       {/* TOP SECTION */}
       <div
         className="w-full mx-auto px-4 sm:px-8 lg:px-16 pt-12 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-10 lg:gap-8 " >
@@ -91,7 +91,7 @@ const Footer = () => {
 
           <ul className="space-y-2">
             {[
-              "techengi@tsquarey.tech",
+              "support@techengi.in",
               // "9086345xx2",
               // "Area 51, Siliguri, west Bengal",
               // "sales@tech-engi.com",

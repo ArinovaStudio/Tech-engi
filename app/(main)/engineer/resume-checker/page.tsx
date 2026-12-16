@@ -1,33 +1,37 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import toast from "react-hot-toast";
+import DashboardShell from "@/components/layout/DashboardShell";
 import {
-  ArrowLeft,
+  AlertTriangle,
   ArrowRight,
-  Award,
+  Briefcase,
+  Check,
   CheckCircle2,
-  ClipboardCheck,
+  ChevronDown,
+  ChevronUp,
+  Clock,
   Code2,
   ExternalLink,
-  FileCheck2,
+  Eye,
   FileText,
-  Gauge,
+  FileWarning,
   GitBranch,
-  Lightbulb,
+  History,
   Link2,
-  Loader2,
-  Lock,
+  ListChecks,
+  RotateCcw,
   Share2,
   ShieldCheck,
   Sparkles,
+  Target,
+  TrendingDown,
+  TrendingUp,
   UploadCloud,
   Wrench,
-  X,
+  XCircle,
 } from "lucide-react";
-import DashboardShell from "@/components/layout/DashboardShell";
 import {
   EXPERIENCE_LEVELS,
   TARGET_ROLES,
@@ -36,81 +40,162 @@ import {
   type TargetRole,
 } from "@/lib/resumeAnalyzer";
 
-const RUBRIC_ITEMS = [
+interface HistoryEntry {
+  id: string;
+  fileName: string;
+  score: number;
+  targetRole: TargetRole;
+  targetRoleLabel: string;
+  checkedAt: string;
+}
+
+const HISTORY_KEY = "techengi_resume_check_history_v1";
+const EMPTY_HISTORY: HistoryEntry[] = [];
+let cachedRaw: string | null = null;
+let cachedParsed: HistoryEntry[] = EMPTY_HISTORY;
+const historyListeners = new Set<() => void>();
+
+function getHistorySnapshot(): HistoryEntry[] {
+  if (typeof window === "undefined") return EMPTY_HISTORY;
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (raw === cachedRaw) return cachedParsed;
+    cachedRaw = raw;
+    if (!raw) {
+      cachedParsed = EMPTY_HISTORY;
+      return cachedParsed;
+    }
+    const parsed = JSON.parse(raw);
+    cachedParsed = Array.isArray(parsed) ? (parsed as HistoryEntry[]).slice(0, 6) : EMPTY_HISTORY;
+    return cachedParsed;
+  } catch {
+    return EMPTY_HISTORY;
+  }
+}
+
+function getServerHistorySnapshot(): HistoryEntry[] {
+  return EMPTY_HISTORY;
+}
+
+function subscribeHistory(cb: () => void) {
+  historyListeners.add(cb);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === HISTORY_KEY) cb();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    historyListeners.delete(cb);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function saveHistoryEntry(entry: HistoryEntry) {
+  if (typeof window === "undefined") return;
+  try {
+    const current = getHistorySnapshot();
+    const next = [entry, ...current].slice(0, 6);
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    historyListeners.forEach((cb) => cb());
+  } catch {
+    // Ignore storage quota or private mode issues
+  }
+}
+
+function clearHistoryEntries() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(HISTORY_KEY);
+    historyListeners.forEach((cb) => cb());
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+const SCORING_RUBRIC = [
   {
-    title: "Proof of Work",
+    area: "Proof of work",
     weight: 30,
-    icon: <Code2 size={17} />,
-    desc: "Live deployed projects, clickable GitHub repos, internships & shipped builds.",
+    why: "Live projects, GitHub links, shipped internships: what engineering teams verify first",
   },
   {
-    title: "Role Match",
+    area: "Role match",
     weight: 25,
-    icon: <Award size={17} />,
-    desc: "Core & ecosystem skills matched against your selected engineering role.",
+    why: "Must-have skills for your target stack plus whether they are backed by project proof",
   },
   {
-    title: "ATS Readability",
+    area: "ATS readability",
     weight: 20,
-    icon: <FileCheck2 size={17} />,
-    desc: "Single-column structure, standard headings, clean selectable text (no Canva clutter).",
+    why: "Single-column flow, standard sections, no multi-column tables or image-only PDFs",
   },
   {
-    title: "Impact Wording",
+    area: "Impact wording",
     weight: 15,
-    icon: <Gauge size={17} />,
-    desc: 'Outcome-driven verbs ("Built X that did Y") & quantified metrics vs passive phrasing.',
+    why: "\"Built X that improved latency by Y%\" vs generic \"worked on\" bullets and typos",
   },
   {
-    title: "Basics",
+    area: "Basics",
     weight: 10,
-    icon: <ClipboardCheck size={17} />,
-    desc: "Email, phone, LinkedIn/portfolio links, crisp 1–2 page length & hygiene.",
+    why: "Contact details, clickable hyperlinks, clean page length, and spelling accuracy",
   },
 ];
 
-function ScoreRing({ score }: { score: number }) {
-  const size = 112;
-  const stroke = 9;
-  const radius = (size - stroke) / 2;
+const WORKFLOW_STEPS = [
+  { step: 1, label: "Upload PDF/DOCX + role" },
+  { step: 2, label: "ATS & proof audit" },
+  { step: 3, label: "Top 3 ranked fixes" },
+  { step: 4, label: "JD keyword match" },
+  { step: 5, label: "Re-score progress" },
+];
+
+function ScoreRing({
+  score,
+  grade,
+}: {
+  score: number;
+  grade: ResumeAnalysisReport["grade"];
+}) {
+  const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
 
   const ringColor =
-    score >= 80 ? "#10b981" : score >= 55 ? "#ffae58" : "#ef4444";
+    grade === "Strong"
+      ? "#10b981"
+      : grade === "Needs Work"
+      ? "#ffae58"
+      : "#ef4444";
 
   return (
-    <div className="relative w-[112px] h-[112px] shrink-0 flex items-center justify-center">
-      <svg width={size} height={size} className="-rotate-90">
+    <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
+      <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100">
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          cx="50"
+          cy="50"
           r={radius}
           fill="none"
           stroke="currentColor"
-          strokeWidth={stroke}
-          className="text-gray-200 dark:text-slate-800"
+          strokeWidth="8"
+          className="text-muted/40 dark:text-white/10"
         />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
+        <circle
+          cx="50"
+          cy="50"
           r={radius}
           fill="none"
           stroke={ringColor}
-          strokeWidth={stroke}
+          strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          strokeDashoffset={offset}
+          className="transition-all duration-700 ease-out"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="text-3xl font-extrabold text-[var(--text-primary)]">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="text-2xl font-extrabold tracking-tight text-foreground">
           {score}
         </span>
-        <span className="text-[11px] font-semibold text-[var(--text-muted)] mt-1">
-          / 100
+        <span className="text-[11px] font-medium text-muted-foreground">
+          /100
         </span>
       </div>
     </div>
@@ -124,24 +209,39 @@ export default function ResumeCheckerPage() {
   const [targetRole, setTargetRole] = useState<TargetRole>("BACKEND");
   const [experienceLevel, setExperienceLevel] =
     useState<ExperienceTier>("FRESHER");
+  const [jobDescription, setJobDescription] = useState("");
+  const [showJdInput, setShowJdInput] = useState(false);
+
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ResumeAnalysisReport | null>(null);
-  const [activeTab, setActiveTab] = useState<"skills" | "wording" | "tips">(
-    "skills"
+  const [previousScore, setPreviousScore] = useState<number | null>(null);
+
+  const [activeTab, setActiveTab] = useState<
+    "skills" | "wording" | "ats" | "tips"
+  >("skills");
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const history = useSyncExternalStore(
+    subscribeHistory,
+    getHistorySnapshot,
+    getServerHistorySnapshot
   );
 
-  const validateAndSetFile = (candidate: File | null) => {
-    if (!candidate) return;
-    const lower = candidate.name.toLowerCase();
+  const handleFileSelect = (selected: File | null) => {
+    setError(null);
+    if (!selected) return;
+
+    const lower = selected.name.toLowerCase();
     if (!lower.endsWith(".pdf") && !lower.endsWith(".docx")) {
-      toast.error("Please upload a PDF or DOCX file.");
+      setError("Please upload a .pdf or .docx resume file.");
       return;
     }
-    if (candidate.size > 5 * 1024 * 1024) {
-      toast.error("Resume file size must not exceed 5 MB.");
+    if (selected.size > 5 * 1024 * 1024) {
+      setError("Resume file must be 5 MB or smaller.");
       return;
     }
-    setFile(candidate);
+    setFile(selected);
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -149,771 +249,1116 @@ export default function ResumeCheckerPage() {
     e.stopPropagation();
     setDragActive(false);
     const dropped = e.dataTransfer.files?.[0] || null;
-    validateAndSetFile(dropped);
+    handleFileSelect(dropped);
   };
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAnalyze = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!file) {
-      toast.error("Please upload your PDF or DOCX resume first.");
+      setError("Select or drop your PDF / DOCX resume first.");
       return;
     }
 
     setLoading(true);
+    setError(null);
+
     try {
       const formData = new FormData();
       formData.append("resume", file);
       formData.append("targetRole", targetRole);
       formData.append("experienceLevel", experienceLevel);
+      if (jobDescription.trim()) {
+        formData.append("jobDescription", jobDescription.trim());
+      }
 
       const res = await fetch("/api/engineer/resume-check", {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
 
+      const data = await res.json();
       if (!res.ok || !data.success) {
-        toast.error(data.message || "Could not analyze resume.");
+        setError(data.message || "Could not analyze this resume.");
         return;
       }
 
-      setReport(data.report);
+      const nextReport = data.report as ResumeAnalysisReport;
+      const matchingPrev =
+        history.find((h) => h.targetRole === nextReport.meta.targetRole) ??
+        history[0] ??
+        null;
+
+      setPreviousScore(matchingPrev ? matchingPrev.score : null);
+      setReport(nextReport);
       setActiveTab("skills");
-      toast.success("Resume scored! Review your top fixes below.");
+
+      saveHistoryEntry({
+        id: `${Date.now()}`,
+        fileName: file.name,
+        score: nextReport.overallScore,
+        targetRole: nextReport.meta.targetRole,
+        targetRoleLabel: nextReport.meta.targetRoleLabel,
+        checkedAt: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
     } catch {
-      toast.error("Failed to check resume. Please try again.");
+      setError("Something went wrong while analyzing your resume. Please retry.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCopySummary = async () => {
+  const handleReset = () => {
+    setReport(null);
+    setPreviousScore(null);
+    setError(null);
+  };
+
+  const handleShareChallenge = async () => {
     if (!report) return;
-    const topFixText = report.fixes
-      .map((f, i) => `${i + 1}. ${f.title} (+${f.potentialGain} pts)`)
-      .join("\n");
-    const text = `Tech Engi Resume Score: ${report.overallScore}/100 (${report.meta.targetRoleLabel} · ${report.meta.experienceLabel})\nDiagnosis: ${report.headline}\nTop fixes:\n${topFixText}`;
+    const summaryText = `My ${report.meta.targetRoleLabel} resume scored ${report.overallScore}/100 on TechEngi Resume Checker ("${report.headline}"). Check yours on techengi.in/engineer/resume-checker`;
     try {
-      await navigator.clipboard.writeText(text);
-      toast.success("Score summary copied to clipboard!");
+      await navigator.clipboard.writeText(summaryText);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2400);
     } catch {
-      toast.error("Could not copy to clipboard.");
+      setCopiedShare(false);
     }
   };
 
-  const formatBytes = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
-
-  const getBarColor = (status: "strong" | "fair" | "weak") => {
-    if (status === "strong") return "bg-emerald-500";
-    if (status === "fair") return "bg-[#ffae58]";
-    return "bg-rose-500";
-  };
+  const scoreDelta =
+    report && previousScore !== null ? report.overallScore - previousScore : null;
 
   return (
     <DashboardShell>
-      <div className="space-y-6 pb-12">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-                Resume Checker
-              </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#fff4e6] text-[#c76a00] dark:bg-[var(--primary)]/15 dark:text-[var(--primary)] border border-[#ffae58]/30">
-                <Sparkles size={12} /> Free ATS &amp; Proof Check
-              </span>
-            </div>
-            <p className="text-sm text-[var(--text-muted)] mt-1">
-              Upload your PDF or DOCX resume to get a 100-point engineering quality score and ranked fixes.
-            </p>
+      <div className="mx-auto max-w-6xl space-y-6 p-1 pb-12">
+      {/* Page Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#ffae58]/30 bg-[#ffae58]/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-[#ffae58]">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>FREE ATS &amp; PROOF-OF-WORK AUDIT · PDF &amp; DOCX</span>
           </div>
-
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-white dark:bg-card text-xs font-medium text-[var(--text-muted)] shrink-0">
-            <Lock size={14} className="text-emerald-500 shrink-0" />
-            <span>Private · File deleted immediately after scoring</span>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            &ldquo;Why am I not getting calls?&rdquo; answered with a score and
+            3 fixes.
+          </h1>
+          <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground">
+            See what an ATS parser and technical recruiter extract in your first
+            7 seconds—section order, unproven skills, weak bullets, and JD match.
+          </p>
         </div>
 
-        {/* UPLOAD & RUBRIC VIEW */}
-        {!report && (
-          <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 items-start">
-            {/* Left: Upload Form Card */}
-            <form
-              onSubmit={handleAnalyze}
-              className="rounded-3xl border border-[var(--border)] bg-white dark:bg-card p-6 sm:p-7 shadow-sm space-y-6"
-            >
-              <div>
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                  Upload &amp; Configure Check
-                </h2>
-                <p className="text-sm text-[var(--text-muted)] mt-0.5">
-                  See what recruiters and ATS scanners catch in the first 7 seconds.
-                </p>
-              </div>
-
-              {/* Dropzone */}
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    fileInputRef.current?.click();
-                  }
-                }}
-                className={`rounded-2xl border-2 border-dashed p-7 sm:p-9 text-center cursor-pointer transition-all ${
-                  dragActive
-                    ? "border-[var(--primary)] bg-[#fff4e6]/50 dark:bg-[var(--primary)]/10"
-                    : file
-                    ? "border-emerald-400/70 bg-emerald-50/40 dark:bg-emerald-950/20"
-                    : "border-[var(--border)] bg-gray-50/60 dark:bg-[#1a1b2e]/60 hover:border-[var(--primary)]"
-                }`}
-              >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  className="hidden"
-                  onChange={(e) =>
-                    validateAndSetFile(e.target.files?.[0] || null)
-                  }
-                />
-
-                {file ? (
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                      <FileText size={24} />
-                    </div>
-                    <div className="min-w-0 max-w-full">
-                      <p className="text-sm font-bold text-[var(--text-primary)] truncate">
-                        {file.name}
-                      </p>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        {file.name.toLowerCase().endsWith(".docx")
-                          ? "DOCX Document"
-                          : "PDF Document"}{" "}
-                        · {formatBytes(file.size)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setFile(null);
-                        if (fileInputRef.current)
-                          fileInputRef.current.value = "";
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-white dark:bg-card text-xs font-semibold text-[var(--text-secondary)] hover:text-rose-500 transition-colors"
-                    >
-                      <X size={13} /> Change file
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-2.5">
-                    <div className="w-12 h-12 rounded-2xl bg-[#fff4e6] dark:bg-[var(--primary)]/15 text-[var(--primary)] flex items-center justify-center">
-                      <UploadCloud size={24} />
-                    </div>
-                    <p className="text-sm font-bold text-[var(--text-primary)]">
-                      Drop your PDF or DOCX resume here
-                    </p>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      Or click to browse from your device · Max 5 MB
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Options */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="target-role"
-                    className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
-                  >
-                    Target Role
-                  </label>
-                  <select
-                    id="target-role"
-                    value={targetRole}
-                    onChange={(e) =>
-                      setTargetRole(e.target.value as TargetRole)
-                    }
-                    className="w-full rounded-xl border border-[var(--border)] bg-gray-50/70 dark:bg-[#1a1b2e] px-3.5 py-3 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--primary)] cursor-pointer"
-                  >
-                    {TARGET_ROLES.map((r) => (
-                      <option
-                        key={r.value}
-                        value={r.value}
-                        className="bg-white text-slate-900 dark:bg-[#1a1b2e] dark:text-slate-100"
-                      >
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="exp-level"
-                    className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
-                  >
-                    Experience Level
-                  </label>
-                  <select
-                    id="exp-level"
-                    value={experienceLevel}
-                    onChange={(e) =>
-                      setExperienceLevel(e.target.value as ExperienceTier)
-                    }
-                    className="w-full rounded-xl border border-[var(--border)] bg-gray-50/70 dark:bg-[#1a1b2e] px-3.5 py-3 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--primary)] cursor-pointer"
-                  >
-                    {EXPERIENCE_LEVELS.map((exp) => (
-                      <option
-                        key={exp.value}
-                        value={exp.value}
-                        className="bg-white text-slate-900 dark:bg-[#1a1b2e] dark:text-slate-100"
-                      >
-                        {exp.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#ff9838] to-[#ffae58] text-white font-bold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    <span>Analyzing ATS readability, proof &amp; role match...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Check My Resume</span>
-                    <ArrowRight size={17} />
-                  </>
-                )}
-              </button>
-
-              {/* Quick workflow pills */}
-              <div className="pt-2 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-[var(--text-muted)]">
-                {[
-                  "1. Upload PDF / DOCX",
-                  "2. Score out of 100",
-                  "3. Top 3 ranked fixes",
-                  "4. Re-score anytime",
-                ].map((step) => (
-                  <div
-                    key={step}
-                    className="px-2.5 py-2 rounded-lg bg-gray-50 dark:bg-background border border-[var(--border)] font-medium text-center"
-                  >
-                    {step}
-                  </div>
-                ))}
-              </div>
-            </form>
-
-            {/* Right: Rubric Breakdown */}
-            <div className="rounded-3xl border border-[var(--border)] bg-white dark:bg-card p-6 sm:p-7 shadow-sm space-y-5">
-              <div>
-                <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                  What It Scores (100 Points)
-                </h3>
-                <p className="text-sm text-[var(--text-muted)] mt-0.5">
-                  Weighted against what engineering hiring teams look for first.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {RUBRIC_ITEMS.map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-start gap-3 p-3.5 rounded-2xl border border-[var(--border)] bg-gray-50/70 dark:bg-background"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-[#fff4e6] dark:bg-[var(--primary)]/15 text-[var(--primary)] flex items-center justify-center shrink-0">
-                      {item.icon}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-[var(--text-primary)]">
-                          {item.title}
-                        </p>
-                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-card border border-[var(--border)] text-[var(--primary)]">
-                          {item.weight} pts
-                        </span>
-                      </div>
-                      <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* RESULTS REPORT VIEW */}
         {report && (
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="space-y-6"
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent"
           >
-            {/* Top Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setReport(null);
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--border)] bg-white dark:bg-card text-sm font-semibold text-[var(--text-primary)] hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            <RotateCcw className="h-4 w-4" />
+            Re-check / New Upload
+          </button>
+        )}
+      </div>
+
+      {!report ? (
+        /* ==================== UPLOAD + RUBRIC VIEW ==================== */
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Left Upload Card */}
+            <div className="lg:col-span-7">
+              <form
+                onSubmit={handleAnalyze}
+                className="flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm"
               >
-                <ArrowLeft size={16} />
-                <span>Re-score / Upload Another</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCopySummary}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--border)] bg-white dark:bg-card text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--primary)] transition-colors cursor-pointer"
-              >
-                <Share2 size={15} className="text-[var(--primary)]" />
-                <span>Copy Score Summary</span>
-              </button>
-            </div>
-
-            {/* Hero Score + Diagnosis Card */}
-            <div className="rounded-3xl border border-[var(--border)] bg-white dark:bg-card p-6 sm:p-7 shadow-sm">
-              <div className="flex flex-col md:flex-row md:items-center gap-6">
-                <ScoreRing score={report.overallScore} />
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                        report.grade === "Strong"
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                          : report.grade === "Needs Work"
-                          ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                          : "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                      }`}
-                    >
-                      {report.grade}
-                    </span>
-                    <span className="text-xs font-mono text-[var(--text-muted)]">
-                      Target: {report.meta.targetRoleLabel} ·{" "}
-                      {report.meta.experienceLabel} · {report.meta.pageCount}{" "}
-                      page{report.meta.pageCount === 1 ? "" : "s"} ·{" "}
-                      {report.meta.wordCount} words ·{" "}
-                      {report.meta.fileType.toUpperCase()}
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffae58]/15 text-amber-600 dark:text-[#ffae58]">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-semibold text-foreground">
+                          Advanced Resume Check
+                        </h2>
+                        <p className="text-xs text-muted-foreground">
+                          In-memory parser · zero external API calls · instant
+                          report
+                        </p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold tracking-wide text-emerald-600 dark:text-emerald-400">
+                      FREE
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mt-2 tracking-tight">
-                    {report.headline}
-                  </h2>
-                  <p className="text-sm text-[var(--text-muted)] mt-1.5 leading-relaxed max-w-3xl">
-                    {report.summary}
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Drop your latest resume below, pick your target engineering
+                    role, and optionally paste a job description to run a full
+                    ATS + recruiter proof audit.
                   </p>
 
-                  {/* Strengths */}
-                  {report.strengths.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {report.strengths.map((str) => (
-                        <span
-                          key={str}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
-                        >
-                          <CheckCircle2 size={13} />
-                          <span>{str}</span>
-                        </span>
-                      ))}
+                  {/* Dropzone */}
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragActive(true);
+                    }}
+                    onDragLeave={() => setDragActive(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`mt-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-all ${
+                      dragActive
+                        ? "border-[#ffae58] bg-[#ffae58]/10"
+                        : file
+                        ? "border-emerald-500/60 bg-emerald-500/5"
+                        : "border-border bg-background/60 hover:border-[#ffae58]/60 hover:bg-accent/40"
+                    }`}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      className="hidden"
+                      onChange={(e) =>
+                        handleFileSelect(e.target.files?.[0] || null)
+                      }
+                    />
+
+                    {file ? (
+                      <>
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="h-6 w-6" />
+                        </div>
+                        <p className="mt-3 text-sm font-semibold text-foreground">
+                          {file.name}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {(file.size / 1024).toFixed(0)} KB · Click to replace
+                          file
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                          <UploadCloud className="h-6 w-6" />
+                        </div>
+                        <p className="mt-3 text-sm font-semibold text-foreground">
+                          Drop your resume PDF or DOCX here
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          or click to browse · max 5 MB
+                        </p>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Role + Experience Selectors */}
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="target-role"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+                      >
+                        <Target className="h-3.5 w-3.5" />
+                        Target role
+                      </label>
+                      <select
+                        id="target-role"
+                        value={targetRole}
+                        onChange={(e) =>
+                          setTargetRole(e.target.value as TargetRole)
+                        }
+                        className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-medium text-foreground focus:border-[#ffae58] focus:outline-none"
+                      >
+                        {TARGET_ROLES.map((r) => (
+                          <option
+                            key={r.value}
+                            value={r.value}
+                            className="bg-white text-slate-900 dark:bg-[#1a1b2e] dark:text-slate-100"
+                          >
+                            {r.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="experience-level"
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+                      >
+                        <Briefcase className="h-3.5 w-3.5" />
+                        Experience level
+                      </label>
+                      <select
+                        id="experience-level"
+                        value={experienceLevel}
+                        onChange={(e) =>
+                          setExperienceLevel(e.target.value as ExperienceTier)
+                        }
+                        className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-medium text-foreground focus:border-[#ffae58] focus:outline-none"
+                      >
+                        {EXPERIENCE_LEVELS.map((lvl) => (
+                          <option
+                            key={lvl.value}
+                            value={lvl.value}
+                            className="bg-white text-slate-900 dark:bg-[#1a1b2e] dark:text-slate-100"
+                          >
+                            {lvl.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Optional Target JD Collapsible */}
+                  <div className="mt-4 rounded-xl border border-border bg-background/50">
+                    <button
+                      type="button"
+                      onClick={() => setShowJdInput((v) => !v)}
+                      className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-accent/40 rounded-xl"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ListChecks className="h-3.5 w-3.5 text-[#ffae58]" />
+                        Target Job Description (Optional)
+                        {jobDescription.trim().length > 0 && (
+                          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            Added
+                          </span>
+                        )}
+                      </span>
+                      {showJdInput ? (
+                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                      )}
+                    </button>
+                    {showJdInput && (
+                      <div className="border-t border-border px-3.5 py-3">
+                        <textarea
+                          rows={4}
+                          maxLength={4000}
+                          value={jobDescription}
+                          onChange={(e) => setJobDescription(e.target.value)}
+                          placeholder="Paste key requirements from a job description (e.g. Node.js, PostgreSQL, Redis, Docker, CI/CD) to compare keyword alignment..."
+                          className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-[#ffae58] focus:outline-none"
+                        />
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          Tech &amp; engineering keywords extracted automatically
+                          ({jobDescription.length}/4000).
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {error && (
+                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                      <span>{error}</span>
                     </div>
                   )}
                 </div>
+
+                {/* CTA + Privacy */}
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffae58] px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {loading ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                        Analyzing your resume...
+                      </>
+                    ) : (
+                      <>
+                        Check my resume
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                      Only you see the result
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-amber-500" />
+                      File deleted immediately after scoring
+                    </span>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            {/* Right Scoring Rubric Table */}
+            <div className="lg:col-span-5">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm">
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground">
+                    What it scores (out of 100)
+                  </h2>
+                  <div className="mt-4 divide-y divide-border">
+                    <div className="grid grid-cols-12 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <span className="col-span-4">Area</span>
+                      <span className="col-span-2 text-center">Weight</span>
+                      <span className="col-span-6">Why</span>
+                    </div>
+                    {SCORING_RUBRIC.map((item) => (
+                      <div
+                        key={item.area}
+                        className="grid grid-cols-12 items-start gap-2 py-3 text-sm"
+                      >
+                        <span className="col-span-4 font-semibold text-foreground">
+                          {item.area}
+                        </span>
+                        <span className="col-span-2 text-center font-bold text-amber-600 dark:text-[#ffae58]">
+                          {item.weight}
+                        </span>
+                        <span className="col-span-6 text-xs leading-relaxed text-muted-foreground">
+                          {item.why}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Recent Check History OR Guidance Callout */}
+                {history.length > 0 ? (
+                  <div className="mt-5 rounded-xl border border-border bg-background/70 p-4">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <History className="h-3.5 w-3.5 text-[#ffae58]" />
+                        Recent checks on this browser
+                      </span>
+                      <button
+                        type="button"
+                        onClick={clearHistoryEntries}
+                        className="text-[11px] text-muted-foreground hover:text-foreground"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {history.slice(0, 3).map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between rounded-lg bg-card px-2.5 py-1.5 text-xs border border-border/60"
+                        >
+                          <div className="min-w-0 pr-2">
+                            <p className="truncate font-medium text-foreground">
+                              {item.fileName}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {item.targetRoleLabel} · {item.checkedAt}
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-bold text-amber-600 dark:text-[#ffae58]">
+                            {item.score}/100
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 rounded-xl border border-[#ffae58]/30 bg-[#ffae58]/10 p-4 text-xs leading-relaxed text-foreground">
+                    <span className="font-semibold">
+                      Also checks proof depth:
+                    </span>{" "}
+                    listing React or Docker in a Skills section without
+                    referencing it inside a project or work bullet gets flagged
+                    as an <span className="font-semibold">unproven skill</span>.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 5-step process bar */}
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:grid-cols-5">
+            {WORKFLOW_STEPS.map((s) => (
+              <div key={s.step} className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background">
+                  {s.step}
+                </span>
+                <span className="text-xs font-medium text-foreground">
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        /* ==================== RESULTS REPORT VIEW ==================== */
+        <div className="space-y-6">
+          {/* Non-resume warning if uploaded file doesn't look like a CV */}
+          {report.atsAudit.isLikelyNotResume && (
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground">
+              <FileWarning className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <div>
+                <p className="font-semibold">
+                  Low resume-structure confidence
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  This document is missing core CV cues (contact details or
+                  standard Experience/Projects/Skills headings). Make sure you
+                  uploaded your resume rather than a cover letter or notes file.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Scanned PDF warning */}
+          {report.meta.isScannedOrEmpty && (
+            <div className="flex items-start gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div>
+                <p className="font-semibold">
+                  Almost no selectable text detected in this PDF
+                </p>
+                <p className="mt-0.5 text-xs opacity-90">
+                  Your file appears to be an image-based export or heavy graphic
+                  template. ATS parsers will discard image-only resumes—export
+                  with selectable text from LaTeX, Google Docs, or Word.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Main Score Summary Card */}
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              <ScoreRing score={report.overallScore} grade={report.grade} />
+
+              <div className="flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      report.grade === "Strong"
+                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        : report.grade === "Needs Work"
+                        ? "bg-[#ffae58]/15 text-amber-700 dark:text-[#ffae58]"
+                        : "bg-destructive/15 text-destructive"
+                    }`}
+                  >
+                    {report.grade}
+                  </span>
+
+                  {scoreDelta !== null && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        scoreDelta > 0
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : scoreDelta < 0
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {scoreDelta > 0 ? (
+                        <TrendingUp className="h-3 w-3" />
+                      ) : scoreDelta < 0 ? (
+                        <TrendingDown className="h-3 w-3" />
+                      ) : null}
+                      {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta} pts vs
+                      last check
+                    </span>
+                  )}
+
+                  <span className="text-xs text-muted-foreground">
+                    Target: {report.meta.targetRoleLabel} ·{" "}
+                    {report.meta.experienceLabel} · {report.meta.pageCount}{" "}
+                    {report.meta.pageCount === 1 ? "page" : "pages"} ·{" "}
+                    {report.meta.wordCount} words
+                  </span>
+                </div>
+
+                <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                  {report.headline}
+                </h2>
+                <p className="text-sm text-muted-foreground">{report.summary}</p>
               </div>
             </div>
 
-            {/* 5 Category Breakdown Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {/* Category Breakdown Bars */}
+            <div className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-5">
               {report.categories.map((cat) => {
-                const pct = Math.round((cat.score / cat.maxScore) * 100);
+                const ratio = cat.score / cat.maxScore;
+                const barColor =
+                  ratio >= 0.8
+                    ? "bg-emerald-500"
+                    : ratio >= 0.5
+                    ? "bg-[#ffae58]"
+                    : "bg-destructive";
                 return (
-                  <div
-                    key={cat.key}
-                    className="rounded-2xl border border-[var(--border)] bg-white dark:bg-card p-5 shadow-sm flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                          {cat.label}
-                        </p>
-                        <span className="text-sm font-extrabold text-[var(--text-primary)]">
-                          {cat.score}/{cat.maxScore}
-                        </span>
-                      </div>
-
-                      <div className="w-full h-2 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
-                        <div
-                          className={`h-full rounded-full transition-all duration-700 ${getBarColor(
-                            cat.status
-                          )}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                  <div key={cat.key} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-foreground">
+                        {cat.label}
+                      </span>
+                      <span className="font-bold text-muted-foreground">
+                        {cat.score}/{cat.maxScore}
+                      </span>
                     </div>
-
-                    <p className="text-xs text-[var(--text-muted)] mt-3 leading-snug">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={`h-full rounded-full ${barColor} transition-all duration-500`}
+                        style={{ width: `${Math.round(ratio * 100)}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] leading-snug text-muted-foreground">
                       {cat.note}
                     </p>
                   </div>
                 );
               })}
             </div>
+          </div>
 
-            {/* Top 3 Ranked Fixes */}
-            <div className="rounded-3xl border border-[var(--border)] bg-white dark:bg-card p-6 sm:p-7 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                <div>
-                  <h3 className="text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
-                    <Wrench size={18} className="text-[var(--primary)]" />
-                    <span>Top {report.fixes.length || 0} Ranked Fixes</span>
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
-                    Ordered by highest estimated score gain so you know what to fix first.
-                  </p>
-                </div>
+          {/* Starts with what is working (Strengths) */}
+          {report.strengths.length > 0 && (
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+              <div className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>What&apos;s already working</span>
               </div>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {report.strengths.map((s) => (
+                  <li
+                    key={s}
+                    className="flex items-start gap-2 text-xs leading-relaxed text-foreground"
+                  >
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-              {report.fixes.length === 0 ? (
-                <div className="p-5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                  No major gaps detected! Your resume is ready for technical review.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {report.fixes.map((fix, idx) => (
-                    <div
-                      key={fix.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-[var(--border)] bg-gray-50/60 dark:bg-background"
-                    >
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${
-                            fix.severity === "high"
-                              ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                              : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                          }`}
-                        >
-                          {idx + 1}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-bold text-[var(--text-primary)]">
-                              {fix.title}
-                            </p>
-                            <span className="text-[11px] font-medium text-[var(--text-muted)]">
-                              · {fix.category}
-                            </span>
-                          </div>
-                          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1 leading-relaxed">
-                            {fix.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className="self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-[#fff4e6] text-[#c76a00] dark:bg-[var(--primary)]/15 dark:text-[var(--primary)] border border-[#ffae58]/30">
-                        +{fix.potentialGain} pts potential
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+          {/* Top 3 Ranked Fixes */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-foreground">
+                Top {report.fixes.length} Ranked Fixes (do these in order)
+              </h3>
+              <span className="text-xs text-muted-foreground">
+                Highest point impact first
+              </span>
             </div>
 
-            {/* Detailed "Fix It Myself" Insights */}
-            <div className="rounded-3xl border border-[var(--border)] bg-white dark:bg-card p-6 sm:p-7 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-4 mb-5">
-                <div>
-                  <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                    Fix It Myself (Free Detailed Breakdown)
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
-                    Inspect matched vs missing keywords, wording phrasing, and detected links.
-                  </p>
-                </div>
+            {report.fixes.length === 0 ? (
+              <div className="rounded-2xl border border-emerald-500/30 bg-card p-5 text-sm text-foreground">
+                Strong work! No high-severity resume gaps were detected for{" "}
+                {report.meta.targetRoleLabel}. Review the detailed breakdown
+                below to polish wording and JD keywords.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {report.fixes.map((fix, idx) => (
+                  <div
+                    key={fix.id}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+                          fix.severity === "high"
+                            ? "bg-destructive"
+                            : fix.severity === "medium"
+                            ? "bg-[#ffae58]"
+                            : "bg-blue-500"
+                        }`}
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">
+                          {idx + 1} · {fix.title}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          {fix.description}
+                        </p>
+                      </div>
+                    </div>
 
-                <div className="flex flex-wrap gap-1.5 bg-gray-100 dark:bg-background p-1 rounded-xl border border-[var(--border)]">
-                  {[
-                    { id: "skills" as const, label: "Role Skills" },
-                    { id: "wording" as const, label: "Wording & Links" },
-                    {
-                      id: "tips" as const,
-                      label: `More Tips (${report.allTips.length})`,
-                    },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                        activeTab === tab.id
-                          ? "bg-[var(--primary)] text-white shadow-xs"
-                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+                    <span className="shrink-0 self-start rounded-full border border-[#ffae58]/30 bg-[#ffae58]/10 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-[#ffae58] sm:self-center">
+                      +{fix.potentialGain} pts potential
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Live Session / Co-Worker Conversion Banner */}
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-950 p-6 text-white shadow-md dark:border-[#ffae58]/30 dark:bg-[#141526] sm:flex-row sm:items-center">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#ffae58]">
+                LIVE SESSION · WITH AN EXPERIENCED ENGINEER
+              </p>
+              <h3 className="text-lg font-bold">
+                Resume fixed + 1 project built and deployed, live.
+              </h3>
+              <p className="text-xs text-slate-300">
+                12 hrs · ₹3,480 fixed · start with ₹870 · you write the code,
+                they guide
+              </p>
+            </div>
+            <Link
+              href="/co-worker"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffae58] px-5 py-3 text-sm font-bold text-slate-950 transition-all hover:brightness-95"
+            >
+              Book live session
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {/* Fix It Myself (Free Detailed Tabs) */}
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("skills")}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === "skills"
+                      ? "bg-foreground text-background"
+                      : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Code2 className="h-3.5 w-3.5" />
+                    Skills &amp; JD Match ({report.roleMatch.coveragePercent}%)
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("wording")}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === "wording"
+                      ? "bg-foreground text-background"
+                      : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Wrench className="h-3.5 w-3.5" />
+                    Wording &amp; Typos ({report.wordingInsights.strongVerbPercent}
+                    %)
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("ats")}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === "ats"
+                      ? "bg-foreground text-background"
+                      : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Eye className="h-3.5 w-3.5" />
+                    ATS View &amp; Links
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("tips")}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === "tips"
+                      ? "bg-foreground text-background"
+                      : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Fix it myself ({report.allTips.length} tips)
+                </button>
               </div>
 
-              {activeTab === "skills" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-3">
-                      Matched {report.meta.targetRoleLabel} Skills (
-                      {report.roleMatch.matchedCore.length +
-                        report.roleMatch.matchedBonus.length}
-                      )
-                    </p>
-                    {report.roleMatch.matchedCore.length +
-                      report.roleMatch.matchedBonus.length ===
-                    0 ? (
-                      <p className="text-sm text-[var(--text-muted)]">
-                        No target role keywords detected yet.
-                      </p>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        {report.roleMatch.matchedCore.map((sk) => (
-                          <span
-                            key={sk}
-                            className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
-                          >
-                            ✓ {sk}
-                          </span>
-                        ))}
-                        {report.roleMatch.matchedBonus.map((sk) => (
-                          <span
-                            key={sk}
-                            className="px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 text-[var(--text-secondary)] border border-[var(--border)] dark:bg-slate-800"
-                          >
-                            + {sk}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              <button
+                type="button"
+                onClick={handleShareChallenge}
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+              >
+                {copiedShare ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    Score copied
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-3.5 w-3.5" />
+                    Challenge a friend
+                  </>
+                )}
+              </button>
+            </div>
 
+            {/* Tab 1: Role Skills & Optional JD Match */}
+            {activeTab === "skills" && (
+              <div className="mt-4 space-y-5 text-xs">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-3">
-                      Missing Core Skills ({report.roleMatch.missingCore.length})
+                    <p className="mb-2 font-semibold text-foreground">
+                      Detected Role Core &amp; Bonus Skills
                     </p>
-                    {report.roleMatch.missingCore.length === 0 ? (
-                      <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                        All core {report.meta.targetRoleLabel} skills covered!
-                      </p>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        {report.roleMatch.missingCore.map((sk) => (
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        ...report.roleMatch.matchedCore,
+                        ...report.roleMatch.matchedBonus,
+                      ].length === 0 ? (
+                        <span className="text-muted-foreground">
+                          No role keywords detected yet.
+                        </span>
+                      ) : (
+                        [
+                          ...report.roleMatch.matchedCore,
+                          ...report.roleMatch.matchedBonus,
+                        ].map((skill) => (
                           <span
-                            key={sk}
-                            className="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60"
+                            key={skill}
+                            className="rounded-lg bg-emerald-500/10 px-2.5 py-1 font-medium text-emerald-700 dark:text-emerald-400"
                           >
-                            {sk}
+                            ✓ {skill}
                           </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "wording" && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-4">
-                      <div className="flex-1 p-3.5 rounded-xl bg-gray-50 dark:bg-background border border-[var(--border)]">
-                        <p className="text-xs text-[var(--text-muted)]">
-                          Strong Action Verbs
-                        </p>
-                        <p className="text-xl font-bold text-[var(--text-primary)] mt-0.5">
-                          {report.wordingInsights.strongVerbCount}
-                        </p>
-                      </div>
-                      <div className="flex-1 p-3.5 rounded-xl bg-gray-50 dark:bg-background border border-[var(--border)]">
-                        <p className="text-xs text-[var(--text-muted)]">
-                          Quantified Metrics
-                        </p>
-                        <p className="text-xl font-bold text-[var(--text-primary)] mt-0.5">
-                          {report.wordingInsights.metricCount}
-                        </p>
-                      </div>
+                        ))
+                      )}
                     </div>
-
-                    {report.wordingInsights.weakPhrases.length > 0 ? (
-                      <div className="space-y-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-rose-500">
-                          Weak Phrases Found
-                        </p>
-                        {report.wordingInsights.weakPhrases.map((wp) => (
-                          <div
-                            key={wp.phrase}
-                            className="p-3 rounded-xl border border-[var(--border)] bg-gray-50/70 dark:bg-background text-xs"
-                          >
-                            <span className="font-bold text-[var(--text-primary)]">
-                              &ldquo;{wp.phrase}&rdquo; ×{wp.count}
-                            </span>
-                            <p className="text-[var(--text-muted)] mt-0.5">
-                              {wp.suggestion}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                        No weak passive phrases (&ldquo;worked on&rdquo;, &ldquo;responsible for&rdquo;) detected!
-                      </p>
-                    )}
                   </div>
 
-                  <div className="space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Detected Proof &amp; Contact Links
+                  <div>
+                    <p className="mb-2 font-semibold text-foreground">
+                      Missing Must-Haves for {report.meta.targetRoleLabel}
                     </p>
-                    <div className="space-y-2 text-xs">
-                      <div className="p-3 rounded-xl border border-[var(--border)] bg-gray-50/70 dark:bg-background flex items-start gap-2.5">
-                        <GitBranch
-                          size={15}
-                          className="text-[var(--primary)] shrink-0 mt-0.5"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[var(--text-primary)]">
-                            GitHub ({report.detectedLinks.github.length})
-                          </p>
-                          <p className="text-[var(--text-muted)] truncate">
-                            {report.detectedLinks.github[0] ||
-                              "None detected — add your GitHub profile & repo links"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="p-3 rounded-xl border border-[var(--border)] bg-gray-50/70 dark:bg-background flex items-start gap-2.5">
-                        <ExternalLink
-                          size={15}
-                          className="text-[var(--primary)] shrink-0 mt-0.5"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[var(--text-primary)]">
-                            Live Deployed Demos (
-                            {report.detectedLinks.liveDemos.length})
-                          </p>
-                          <p className="text-[var(--text-muted)] truncate">
-                            {report.detectedLinks.liveDemos[0] ||
-                              "None detected — deploy 1–2 projects on Vercel/Render/Store"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="p-3 rounded-xl border border-[var(--border)] bg-gray-50/70 dark:bg-background flex items-start gap-2.5">
-                        <Link2
-                          size={15}
-                          className="text-[var(--primary)] shrink-0 mt-0.5"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[var(--text-primary)]">
-                            LinkedIn / Portfolio (
-                            {report.detectedLinks.linkedin.length +
-                              report.detectedLinks.portfolio.length}
-                            )
-                          </p>
-                          <p className="text-[var(--text-muted)] truncate">
-                            {report.detectedLinks.linkedin[0] ||
-                              report.detectedLinks.portfolio[0] ||
-                              "None detected — add your LinkedIn URL"}
-                          </p>
-                        </div>
-                      </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {report.roleMatch.missingCore.length === 0 ? (
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          All core skills covered!
+                        </span>
+                      ) : (
+                        report.roleMatch.missingCore.map((skill) => (
+                          <span
+                            key={skill}
+                            className="inline-flex items-center gap-1 rounded-lg bg-destructive/10 px-2.5 py-1 font-medium text-destructive"
+                          >
+                            <XCircle className="h-3 w-3" />
+                            {skill}
+                          </span>
+                        ))
+                      )}
                     </div>
                   </div>
                 </div>
-              )}
 
-              {activeTab === "tips" && (
-                <div className="space-y-3">
-                  {report.allTips.length === 0 ? (
-                    <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
-                      <Lightbulb size={16} className="text-[var(--primary)]" />
-                      <span>
-                        All high-impact recommendations are already shown in your Top 3 Fixes above.
+                {/* Unproven Skills Section */}
+                {report.roleMatch.unprovenSkills.length > 0 && (
+                  <div className="rounded-xl border border-[#ffae58]/30 bg-[#ffae58]/10 p-3.5">
+                    <p className="font-semibold text-amber-800 dark:text-[#ffae58]">
+                      Listed in Skills without project/experience proof (
+                      {report.roleMatch.unprovenSkills.length})
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      Recruiters discount buzzword lists unless each stack item
+                      appears inside a project or work bullet:
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {report.roleMatch.unprovenSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-lg border border-[#ffae58]/40 bg-background px-2.5 py-1 font-medium text-foreground"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* JD Keyword Comparison */}
+                {report.jdMatch.provided && (
+                  <div className="rounded-xl border border-border bg-background/70 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="font-semibold text-foreground">
+                        Target Job Description Keyword Alignment
+                      </p>
+                      <span className="rounded-full bg-[#ffae58]/15 px-2.5 py-0.5 font-bold text-amber-700 dark:text-[#ffae58]">
+                        {report.jdMatch.matchPercent}% match
                       </span>
                     </div>
-                  ) : (
-                    report.allTips.map((tip) => (
-                      <div
-                        key={tip.id}
-                        className="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-[var(--border)] bg-gray-50/60 dark:bg-background"
-                      >
-                        <div>
-                          <p className="text-sm font-bold text-[var(--text-primary)]">
-                            {tip.title}{" "}
-                            <span className="text-xs font-normal text-[var(--text-muted)]">
-                              · {tip.category}
-                            </span>
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                            {tip.description}
-                          </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">
+                          Matched JD keywords
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {report.jdMatch.matchedKeywords.length === 0 ? (
+                            <span className="text-muted-foreground">None</span>
+                          ) : (
+                            report.jdMatch.matchedKeywords.map((kw) => (
+                              <span
+                                key={kw}
+                                className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-400"
+                              >
+                                {kw}
+                              </span>
+                            ))
+                          )}
                         </div>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white dark:bg-card border border-[var(--border)] text-[var(--primary)] shrink-0">
-                          +{tip.potentialGain} pts
+                      </div>
+                      <div>
+                        <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">
+                          Missing from your resume
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {report.jdMatch.missingKeywords.length === 0 ? (
+                            <span className="text-emerald-600 dark:text-emerald-400">
+                              All detected JD keywords covered
+                            </span>
+                          ) : (
+                            report.jdMatch.missingKeywords.map((kw) => (
+                              <span
+                                key={kw}
+                                className="rounded-md bg-destructive/10 px-2 py-0.5 font-medium text-destructive"
+                              >
+                                {kw}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Tab 2: Wording, Weak Bullets & Typos */}
+            {activeTab === "wording" && (
+              <div className="mt-4 space-y-4 text-xs">
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <div className="rounded-xl border border-border bg-background/70 p-3">
+                    <p className="text-muted-foreground">Bullets / lines</p>
+                    <p className="mt-1 text-base font-bold text-foreground">
+                      {report.wordingInsights.bulletCount}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background/70 p-3">
+                    <p className="text-muted-foreground">Strong action verbs</p>
+                    <p className="mt-1 text-base font-bold text-foreground">
+                      {report.wordingInsights.strongVerbPercent}% (
+                      {report.wordingInsights.strongVerbCount})
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background/70 p-3">
+                    <p className="text-muted-foreground">Quantified metrics</p>
+                    <p className="mt-1 text-base font-bold text-foreground">
+                      {report.wordingInsights.metricCount}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background/70 p-3">
+                    <p className="text-muted-foreground">
+                      Typos / 1st-person
+                    </p>
+                    <p className="mt-1 text-base font-bold text-foreground">
+                      {report.wordingInsights.typosFound.length} typos ·{" "}
+                      {report.wordingInsights.firstPersonCount} &ldquo;I/my&rdquo;
+                    </p>
+                  </div>
+                </div>
+
+                {/* Actual Weak Bullets from Resume */}
+                {report.wordingInsights.weakBullets.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="font-semibold text-foreground">
+                      Bullets flagged for stronger impact rewrite:
+                    </p>
+                    {report.wordingInsights.weakBullets.map((wb, i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl border border-border bg-background/60 p-3"
+                      >
+                        <p className="font-medium text-foreground">
+                          &ldquo;{wb.original}&rdquo;
+                        </p>
+                        <p className="mt-1 text-[11px] text-amber-700 dark:text-[#ffae58]">
+                          Fix: {wb.rewriteHint}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Typos */}
+                {report.wordingInsights.typosFound.length > 0 && (
+                  <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3">
+                    <p className="font-semibold text-destructive">
+                      Spelling mistakes caught:
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {report.wordingInsights.typosFound.map((t) => (
+                        <span
+                          key={t.wrong}
+                          className="rounded-lg bg-background px-2.5 py-1 border border-border"
+                        >
+                          <span className="line-through text-destructive">
+                            {t.wrong}
+                          </span>{" "}
+                          →{" "}
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                            {t.correct}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Weak Phrases */}
+                {report.wordingInsights.weakPhrases.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="font-semibold text-foreground">
+                      Repeated weak phrases:
+                    </p>
+                    {report.wordingInsights.weakPhrases.map((wp) => (
+                      <div
+                        key={wp.phrase}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3 py-2"
+                      >
+                        <span>
+                          <strong className="text-foreground">
+                            &ldquo;{wp.phrase}&rdquo;
+                          </strong>{" "}
+                          ({wp.count}x)
+                        </span>
+                        <span className="text-muted-foreground">
+                          {wp.suggestion}
                         </span>
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Live Session CTA Banner (Honest framing: readable resume + live project, no job promises) */}
-            <div className="rounded-3xl bg-[#0a0f2c] text-white p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 border border-[#1e2558]">
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#ffae58]">
-                  <ShieldCheck size={14} /> Live 1-on-1 Session · With an Experienced Engineer
-                </span>
-                <h3 className="text-xl font-bold">
-                  Get a resume recruiters can read + 1 live project deployed.
-                </h3>
-                <p className="text-sm text-[#c9cee6]">
-                  12 hrs · ₹3,480 fixed · start with ₹870 · you write the code, an experienced engineer guides your build and resume fixes.
-                </p>
+                    ))}
+                  </div>
+                )}
               </div>
+            )}
 
-              <Link
-                href="/co-worker"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#ffae58] text-[#0a0f2c] font-bold text-sm hover:brightness-95 transition-all shrink-0"
-              >
-                <span>Book Live Session</span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </motion.div>
-        )}
+            {/* Tab 3: ATS View, Sections, Links & Raw Text Preview */}
+            {activeTab === "ats" && (
+              <div className="mt-4 space-y-4 text-xs">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {/* Sections checklist */}
+                  <div className="rounded-xl border border-border bg-background/60 p-4 space-y-2">
+                    <p className="font-semibold text-foreground">
+                      ATS Section Detection
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {report.atsAudit.sectionsDetected.map((sec) => (
+                        <span
+                          key={sec}
+                          className="rounded-md bg-emerald-500/10 px-2 py-1 font-medium text-emerald-700 dark:text-emerald-400"
+                        >
+                          ✓ {sec}
+                        </span>
+                      ))}
+                      {report.atsAudit.missingSections.map((sec) => (
+                        <span
+                          key={sec}
+                          className="rounded-md bg-destructive/10 px-2 py-1 font-medium text-destructive"
+                        >
+                          Missing: {sec}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="pt-1 text-[11px] text-muted-foreground">
+                      Layout check:{" "}
+                      <span className="font-semibold text-foreground">
+                        {report.atsAudit.singleColumn
+                          ? "Clean single-column flow"
+                          : "Multi-column or nested table risk detected"}
+                      </span>
+                    </p>
+                  </div>
+
+                  {/* Extracted Links */}
+                  <div className="rounded-xl border border-border bg-background/60 p-4 space-y-2">
+                    <p className="font-semibold text-foreground">
+                      Clickable &amp; Text Links Found
+                    </p>
+                    <div className="space-y-1.5 text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate text-foreground">
+                          GitHub:{" "}
+                          {report.detectedLinks.github[0] || "Not found"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate text-foreground">
+                          Live Demos: {report.detectedLinks.liveDemos.length}{" "}
+                          found
+                          {report.detectedLinks.liveDemos[0]
+                            ? ` (${report.detectedLinks.liveDemos[0]})`
+                            : ""}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate text-foreground">
+                          LinkedIn / Portfolio:{" "}
+                          {report.detectedLinks.linkedin[0] ||
+                            report.detectedLinks.portfolio[0] ||
+                            "Not found"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ATS Extracted Text Preview */}
+                <div>
+                  <p className="mb-1.5 font-semibold text-foreground">
+                    What an ATS parser extracts from your file (preview)
+                  </p>
+                  <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-background p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+                    {report.atsAudit.textPreview || "No readable text extracted."}
+                  </pre>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 4: All Fix-It-Myself Tips */}
+            {activeTab === "tips" && (
+              <div className="mt-4 space-y-2.5 text-xs">
+                {report.allTips.length === 0 ? (
+                  <p className="text-muted-foreground">
+                    No remaining warnings found. Ready to apply or verify your
+                    profile!
+                  </p>
+                ) : (
+                  report.allTips.map((tip) => (
+                    <div
+                      key={tip.id}
+                      className="flex items-start justify-between gap-3 rounded-xl border border-border bg-background/60 p-3"
+                    >
+                      <div>
+                        <p className="font-semibold text-foreground">
+                          {tip.title}
+                        </p>
+                        <p className="mt-0.5 text-muted-foreground">
+                          {tip.description}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-bold text-amber-600 dark:text-[#ffae58]">
+                        +{tip.potentialGain} pts
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       </div>
     </DashboardShell>
   );

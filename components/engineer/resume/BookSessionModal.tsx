@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -145,6 +145,7 @@ export default function BookSessionModal({
   const { user } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const scrollBodyRef = useRef<HTMLDivElement>(null);
 
   const [step, setStep] = useState<ModalStep>(
     confirmedBooking ? "confirmed" : "roadmap"
@@ -160,6 +161,10 @@ export default function BookSessionModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [paidBooking, setPaidBooking] =
     useState<ConfirmedSessionBooking | null>(confirmedBooking);
+
+  useEffect(() => {
+    scrollBodyRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -409,17 +414,17 @@ export default function BookSessionModal({
       role="dialog"
       aria-modal="true"
       aria-label="Book 1-on-1 Live Mentorship Session"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-black/75 backdrop-blur-sm p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/75 backdrop-blur-sm p-0 sm:items-center sm:p-4 lg:p-6"
     >
       <div
-        className={`relative mx-auto my-auto w-full max-w-6xl overflow-hidden rounded-3xl border shadow-2xl transition-colors ${cardSurface}`}
+        className={`relative flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden rounded-none border shadow-2xl transition-colors sm:h-auto sm:max-h-[92dvh] sm:rounded-3xl ${cardSurface}`}
       >
-        {/* Header Bar with Step Progress & Close Button */}
+        {/* Sticky Header Bar with Step Progress & Close Button */}
         {activeStep !== "confirmed" && (
           <div
-            className={`flex items-center justify-between gap-4 border-b px-5 py-3.5 sm:px-8 ${headerBarSurface}`}
+            className={`flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3 sm:gap-4 sm:px-6 lg:px-8 ${headerBarSurface}`}
           >
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
               {STEPS_META.map((item, idx) => {
                 const isDone = stepIndex > item.num;
                 const isCurrent = stepIndex === item.num;
@@ -431,7 +436,7 @@ export default function BookSessionModal({
                       onClick={() => {
                         if (isDone) setStep(item.key);
                       }}
-                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors sm:gap-2 sm:px-3 sm:text-xs ${
                         isCurrent
                           ? "bg-[#ffae58] text-slate-950 shadow-xs"
                           : isDone
@@ -465,7 +470,7 @@ export default function BookSessionModal({
               disabled={submitting}
               onClick={onClose}
               aria-label="Close popup"
-              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${secondaryBtn}`}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${secondaryBtn}`}
             >
               <X className="h-4 w-4" />
             </button>
@@ -473,32 +478,45 @@ export default function BookSessionModal({
         )}
 
         {activeStep === "confirmed" && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close popup"
-            className={`absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${secondaryBtn}`}
+          <div
+            className={`flex shrink-0 items-center justify-between border-b px-4 py-3 sm:px-6 ${headerBarSurface}`}
           >
-            <X className="h-4 w-4" />
-          </button>
+            <span className={`text-xs font-semibold ${textStrong}`}>
+              Booking Confirmed
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close popup"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${secondaryBtn}`}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         )}
+
+        {/* Scrollable Modal Body */}
+        <div
+          ref={scrollBodyRef}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+        >
 
         {/* ==================== STEP 1: ROADMAP + SINGLE SESSION SELECT ==================== */}
         {activeStep === "roadmap" && (
           <div>
             {/* Hero Banner */}
             <div
-              className={`px-6 py-6 sm:px-8 ${
+              className={`px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 ${
                 isDark
                   ? "bg-[#0a0b10] border-b border-slate-800"
                   : "bg-slate-900"
               } text-white`}
             >
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ffae58]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ffae58]">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ffae58]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffae58] sm:text-[11px]">
                 <Sparkles className="h-3 w-3" />
                 Live 1-on-1 Mentorship · {roleLabel}
               </div>
-              <h2 className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
+              <h2 className="mt-2 text-lg font-bold tracking-tight text-white sm:text-xl lg:text-2xl">
                 {headlineTarget}
               </h2>
               <p className="mt-1 text-xs text-slate-300 sm:text-sm">
@@ -507,7 +525,7 @@ export default function BookSessionModal({
               </p>
             </div>
 
-            <div className="space-y-6 p-6 sm:p-8">
+            <div className="space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
               {/* Top Diagnostic Box */}
               {blockers.length > 0 && (
                 <div
@@ -699,10 +717,10 @@ export default function BookSessionModal({
 
         {/* ==================== STEP 2: CHOOSE PLAN ==================== */}
         {activeStep === "pricing" && (
-          <div className="space-y-6 p-6 sm:p-8">
+          <div className="space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className={`text-xl font-bold ${textStrong}`}>
+                <h2 className={`text-lg font-bold sm:text-xl ${textStrong}`}>
                   Choose how you want to start
                 </h2>
                 <p className={`mt-1 text-xs sm:text-sm ${textMuted}`}>
@@ -724,7 +742,7 @@ export default function BookSessionModal({
               </button>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-6 pt-2 md:grid-cols-2 md:gap-5">
               {/* Plan 1: Single Session */}
               <div
                 className={`relative flex flex-col justify-between rounded-2xl border-2 border-[#ffae58] p-6 shadow-sm ${
@@ -886,10 +904,10 @@ export default function BookSessionModal({
 
         {/* ==================== STEP 3: SLOT + PAYMENT ==================== */}
         {activeStep === "slot" && (
-          <form onSubmit={handlePayAndConfirm} className="space-y-6 p-6 sm:p-8">
+          <form onSubmit={handlePayAndConfirm} className="space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className={`text-xl font-bold ${textStrong}`}>
+                <h2 className={`text-lg font-bold sm:text-xl ${textStrong}`}>
                   Pick your slot &amp; complete payment
                 </h2>
                 <p className={`mt-1 text-xs sm:text-sm ${textMuted}`}>
@@ -1000,7 +1018,7 @@ export default function BookSessionModal({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your full name"
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium focus:border-[#ffae58] focus:outline-none ${inputSurface}`}
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-base font-medium focus:border-[#ffae58] focus:outline-none sm:text-sm ${inputSurface}`}
                 />
               </div>
 
@@ -1025,7 +1043,7 @@ export default function BookSessionModal({
                     setWhatsapp(e.target.value.replace(/\D/g, "").slice(0, 15))
                   }
                   placeholder="9840123456"
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium focus:border-[#ffae58] focus:outline-none ${inputSurface}`}
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-base font-medium focus:border-[#ffae58] focus:outline-none sm:text-sm ${inputSurface}`}
                 />
               </div>
             </div>
@@ -1048,7 +1066,7 @@ export default function BookSessionModal({
                 value={targetProjectIdea}
                 onChange={(e) => setTargetProjectIdea(e.target.value)}
                 placeholder={`e.g. Production ${roleLabel} project with clean architecture & live deploy`}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-[#ffae58] focus:outline-none ${inputSurface}`}
+                className={`w-full rounded-xl border px-3.5 py-2.5 text-base focus:border-[#ffae58] focus:outline-none sm:text-sm ${inputSurface}`}
               />
             </div>
 
@@ -1124,7 +1142,7 @@ export default function BookSessionModal({
 
         {/* ==================== STEP 4: PAYMENT CONFIRMED ==================== */}
         {activeStep === "confirmed" && (
-          <div className="space-y-6 p-6 text-center sm:p-10">
+          <div className="space-y-5 p-4 text-center sm:space-y-6 sm:p-8 lg:p-10">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -1221,6 +1239,7 @@ export default function BookSessionModal({
             </p>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

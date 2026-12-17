@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import DashboardShell from "@/components/layout/DashboardShell";
+import BookSessionModal, {
+  type ConfirmedSessionBooking,
+} from "@/components/engineer/resume/BookSessionModal";
 import {
   AlertTriangle,
   ArrowRight,
@@ -213,7 +215,15 @@ export default function ResumeCheckerPage() {
   const [showJdInput, setShowJdInput] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    const payStatus = params.get("payment");
+    if (payStatus === "failed" || payStatus === "error" || payStatus === "not_found") {
+      return "Your session payment did not complete. You can retry booking anytime after analyzing your resume.";
+    }
+    return null;
+  });
   const [report, setReport] = useState<ResumeAnalysisReport | null>(null);
   const [previousScore, setPreviousScore] = useState<number | null>(null);
 
@@ -221,6 +231,30 @@ export default function ResumeCheckerPage() {
     "skills" | "wording" | "ats" | "tips"
   >("skills");
   const [copiedShare, setCopiedShare] = useState(false);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] =
+    useState<ConfirmedSessionBooking | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const payStatus = params.get("payment");
+    const sessionBookingId = params.get("sessionBookingId");
+    if (payStatus === "success" && sessionBookingId) {
+      fetch(`/api/engineer/resume-session?id=${encodeURIComponent(sessionBookingId)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.success && data.booking?.status === "PAID") {
+            setConfirmedBooking(data.booking as ConfirmedSessionBooking);
+            setBookingModalOpen(true);
+            window.history.replaceState({}, "", "/engineer/resume-checker");
+          }
+        })
+        .catch(() => {});
+    } else if (payStatus) {
+      window.history.replaceState({}, "", "/engineer/resume-checker");
+    }
+  }, []);
 
   const history = useSyncExternalStore(
     subscribeHistory,
@@ -907,13 +941,14 @@ export default function ResumeCheckerPage() {
                 they guide
               </p>
             </div>
-            <Link
-              href="/co-worker"
+            <button
+              type="button"
+              onClick={() => setBookingModalOpen(true)}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffae58] px-5 py-3 text-sm font-bold text-slate-950 transition-all hover:brightness-95"
             >
-              Book live session
+              Book session
               <ArrowRight className="h-4 w-4" />
-            </Link>
+            </button>
           </div>
 
           {/* Fix It Myself (Free Detailed Tabs) */}
@@ -1358,6 +1393,17 @@ export default function ResumeCheckerPage() {
             )}
           </div>
         </div>
+      )}
+      {(report || confirmedBooking) && (
+        <BookSessionModal
+          isOpen={bookingModalOpen}
+          onClose={() => {
+            setBookingModalOpen(false);
+            setConfirmedBooking(null);
+          }}
+          report={report}
+          confirmedBooking={confirmedBooking}
+        />
       )}
       </div>
     </DashboardShell>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getEngineer } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { parseResumeFile } from "@/lib/resumeParser";
 import {
   analyzeResume,
@@ -58,6 +59,21 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
     const parsed = parseResumeFile(buffer, file.name);
     const report = analyzeResume(parsed, validRole, validExp, jobDescription);
+
+    // Record usage metadata only (who + how many times, never resume text/file)
+    try {
+      await prisma.resumeCheckUsage.create({
+        data: {
+          userId: user.id,
+          targetRole: validRole,
+          experienceLevel: validExp,
+          fileType: parsed.fileType,
+          score: report.overallScore,
+        },
+      });
+    } catch (usageErr) {
+      console.error("Failed to record resume check usage:", usageErr);
+    }
 
     return NextResponse.json({ success: true, report }, { status: 200 });
   } catch (err: unknown) {

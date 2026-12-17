@@ -49,6 +49,8 @@ model User {
   affiliateLinksMade   AffiliateLink[]              @relation("AffiliateCreator")
   affiliateEarnings    AffiliateEarning[]           @relation("AffiliateReferrer")
   affiliateWithdrawals AffiliateWithdrawal[]
+  resumeCheckUsages    ResumeCheckUsage[]
+  resumeSessionBookings ResumeSessionBooking[]
 }
 
 model ClientProfile {
@@ -468,6 +470,7 @@ model Lead {
   challenge String   @db.Text
   timeline  String
   hear      String
+  tags      String[] @default([])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -732,4 +735,49 @@ model OnboardingEmail {
 
   @@unique([userId, type])
   @@index([status, sendAt])
+}
+
+model ResumeCheckUsage {
+  id              String   @id @default(uuid())
+  userId          String
+  targetRole      String
+  experienceLevel String
+  fileType        String
+  score           Int?
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ResumeSessionBooking {
+  id                String    @id @default(uuid())
+  userId            String
+  plan              String
+  selectedSession   Int       @default(1)
+  amount            Int
+  preferredDay      String
+  timeWindow        String
+  name              String
+  whatsapp          String
+  targetProjectIdea String?
+  targetRole        String
+  targetRoleLabel   String
+  resumeScore       Int
+  status            String    @default("PENDING_PAYMENT")
+  paymentGateway    String?
+  payuTransactionId String?   @unique
+  payuHash          String?
+  payuPaymentId     String?
+  razorpayOrderId   String?   @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+  paidAt            DateTime?
+  leadId            String?   @unique
+  createdAt         DateTime  @default(now())
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
 }

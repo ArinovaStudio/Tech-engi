@@ -7,6 +7,7 @@ export interface Lead {
   challenge: string;
   timeline: string;
   hear: string;
+  tags?: string[];
   createdAt: string;
   updatedAt: string;
 }

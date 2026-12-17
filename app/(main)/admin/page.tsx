@@ -20,6 +20,7 @@ import { Loader2 } from "lucide-react";
 import TicketIssuesCard from "@/components/dashboard/TicketIssuesCard";
 import ProjectCollaborationCard from "@/components/dashboard/ProjectCollaborationCard";
 import VisitStats from "@/components/dashboard/VisitCardStats";
+import ResumeUsageCard from "@/components/dashboard/ResumeUsageCard";
 
 export default function DashboardPage() {
   const { data, isLoading } = useSWR("/api/admin/dashboard", fetcher);
@@ -35,6 +36,11 @@ export default function DashboardPage() {
     "/api/visit",
     fetcher,
   );
+  const {
+    data: resumeUsageData,
+    isLoading: resumeUsageLoading,
+    mutate: mutateResumeUsage,
+  } = useSWR("/api/admin/resume-usage", fetcher);
 
   // console.log(projectsData?.projects, "projectsData");
 
@@ -172,6 +178,18 @@ export default function DashboardPage() {
               <TicketIssuesCard projects={projectTicketsData?.data || []} />
             </div>
           </div>
+        </div>
+
+        {/* Resume Checker Usage Analytics (who & how many times, no resume data) */}
+        <div className="mt-3 pr-2">
+          <ResumeUsageCard
+            totalChecks={resumeUsageData?.totalChecks || 0}
+            uniqueUsers={resumeUsageData?.uniqueUsers || 0}
+            users={resumeUsageData?.users || []}
+            timeline={resumeUsageData?.timeline || []}
+            loading={resumeUsageLoading}
+            onDeleted={() => mutateResumeUsage()}
+          />
         </div>
       </div>
     </DashboardShell>

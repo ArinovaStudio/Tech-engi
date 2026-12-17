@@ -136,6 +136,23 @@ export default function LeadDetailPage() {
                   <p className="text-sm text-gray-500 dark:text-slate-400">{lead.email}</p>
                 </div>
 
+                {lead.tags && lead.tags.length > 0 && (
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {lead.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                          tag.toLowerCase() === "paid"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400"
+                            : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-[#ffae58]"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 {lead.timeline ? (
                   <TimelineBadge timeline={lead.timeline} />
                 ) : null}
@@ -229,7 +246,7 @@ export default function LeadDetailPage() {
             </h3>
             <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
               This will permanently delete{" "}
-              <span className="font-medium text-gray-700 dark:text-slate-300">{lead.name}</span>'s
+              <span className="font-medium text-gray-700 dark:text-slate-300">{lead.name}</span>&apos;s
               record. This action cannot be undone.
             </p>
 

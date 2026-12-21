@@ -31,9 +31,11 @@ import {
   TrendingDown,
   TrendingUp,
   UploadCloud,
+  Users,
   Wrench,
   XCircle,
 } from "lucide-react";
+import { isResumeCheckNew, type ResumeCheckLiveStats } from "@/lib/resumeLaunch";
 import {
   EXPERIENCE_LEVELS,
   TARGET_ROLES,
@@ -234,6 +236,28 @@ export default function ResumeCheckerPage() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [confirmedBooking, setConfirmedBooking] =
     useState<ConfirmedSessionBooking | null>(null);
+  const [liveStats, setLiveStats] = useState<ResumeCheckLiveStats>({
+    checks_48h: 0,
+    bookings_7d: 0,
+    seniors_online: 0,
+    isNew: isResumeCheckNew(),
+  });
+
+  useEffect(() => {
+    fetch("/api/stats/resume-check")
+      .then((res) => res.json())
+      .then((data) => {
+        if (typeof data?.checks_48h === "number") {
+          setLiveStats({
+            checks_48h: data.checks_48h,
+            bookings_7d: data.bookings_7d ?? 0,
+            seniors_online: data.seniors_online ?? 0,
+            isNew: typeof data.isNew === "boolean" ? data.isNew : isResumeCheckNew(),
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -326,6 +350,21 @@ export default function ResumeCheckerPage() {
       setReport(nextReport);
       setActiveTab("skills");
 
+      // Refresh real DB counters so report social proof includes this check
+      fetch("/api/stats/resume-check")
+        .then((r) => r.json())
+        .then((stats) => {
+          if (typeof stats?.checks_48h === "number") {
+            setLiveStats({
+              checks_48h: stats.checks_48h,
+              bookings_7d: stats.bookings_7d ?? 0,
+              seniors_online: stats.seniors_online ?? 0,
+              isNew: typeof stats.isNew === "boolean" ? stats.isNew : isResumeCheckNew(),
+            });
+          }
+        })
+        .catch(() => {});
+
       saveHistoryEntry({
         id: `${Date.now()}`,
         fileName: file.name,
@@ -371,9 +410,21 @@ export default function ResumeCheckerPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#ffae58]/30 bg-[#ffae58]/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-[#ffae58]">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>FREE ATS &amp; PROOF-OF-WORK AUDIT · PDF &amp; DOCX</span>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            {liveStats.isNew && (
+              <>
+                <span className="inline-flex items-center gap-1 rounded bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                  NEW · FEATURE
+                </span>
+                <span className="text-xs font-medium text-muted-foreground">
+                  Launched 17 Dec
+                </span>
+              </>
+            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffae58]/30 bg-[#ffae58]/10 px-3 py-0.5 text-xs font-semibold text-amber-700 dark:text-[#ffae58]">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>FREE ATS &amp; PROOF-OF-WORK AUDIT · PDF &amp; DOCX</span>
+            </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             &ldquo;Why am I not getting calls?&rdquo; answered with a score and
@@ -853,6 +904,29 @@ export default function ResumeCheckerPage() {
             </div>
           </div>
 
+          {/* Real DB Social Proof Strip (PDF Page 3 Surface 2) */}
+          <div className="flex items-center gap-4 rounded-2xl border border-slate-800 bg-[#0b1224] px-5 py-4 text-white shadow-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#ffae58]">
+              <Users className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#ffae58]">
+                YOU&apos;RE IN GOOD COMPANY
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-white sm:text-base">
+                {liveStats.bookings_7d === 0
+                  ? `${liveStats.checks_48h} ${
+                      liveStats.checks_48h === 1 ? "engineer" : "engineers"
+                    } checked their resume in the last 48 hrs — be the first to book`
+                  : `${liveStats.checks_48h} ${
+                      liveStats.checks_48h === 1 ? "engineer" : "engineers"
+                    } checked their resume in the last 48 hrs · ${
+                      liveStats.bookings_7d
+                    } booked a live session this week`}
+              </p>
+            </div>
+          </div>
+
           {/* Starts with what is working (Strengths) */}
           {report.strengths.length > 0 && (
             <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
@@ -946,7 +1020,10 @@ export default function ResumeCheckerPage() {
               onClick={() => setBookingModalOpen(true)}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffae58] px-5 py-3 text-sm font-bold text-slate-950 transition-all hover:brightness-95"
             >
-              Book session
+              <span>Book session</span>
+              <span className="rounded-md bg-emerald-700 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                +15 pts
+              </span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -1403,6 +1480,8 @@ export default function ResumeCheckerPage() {
           }}
           report={report}
           confirmedBooking={confirmedBooking}
+          seniorsOnline={liveStats.seniors_online}
+          isNewFeature={liveStats.isNew}
         />
       )}
       </div>

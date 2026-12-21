@@ -20,6 +20,8 @@ import type { ResumeAnalysisReport } from "@/lib/resumeAnalyzer";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/components/ThemeProvider";
 
+import { isResumeCheckNew } from "@/lib/resumeLaunch";
+
 type ModalStep = "roadmap" | "pricing" | "slot" | "confirmed";
 type SessionPlan = "SINGLE_SESSION" | "FULL_SPRINT";
 type PreferredDay = "Tomorrow" | "This Sat" | "This Sun";
@@ -43,47 +45,51 @@ interface BookSessionModalProps {
   onClose: () => void;
   report?: ResumeAnalysisReport | null;
   confirmedBooking?: ConfirmedSessionBooking | null;
+  seniorsOnline?: number;
+  isNewFeature?: boolean;
 }
 
 const ROADMAP_SESSIONS = [
   {
     id: 1,
-    badge: "Session 1 · 3 hrs",
-    title: "Repo setup & project pick",
+    badge: "SESSION 1 · ₹870 · 3 HRS",
+    title: "Live project + clean GitHub + README",
     description:
-      "Clean GitHub & README structure, and pick the single strongest project worth showcasing.",
-    outcome: "Working repo + clear project plan",
+      "You can't add these alone this week. Engineer sets up the repo, you push the first commit, deploy goes live.",
+    outcome: "Closes the biggest 3 of your gaps.",
+    unlockBadge: "Unlocks +15 pts",
   },
   {
     id: 2,
-    badge: "Session 2 · 3 hrs",
-    title: "Core build & debugging",
+    badge: "SESSION 2 · +3 HRS",
+    title: "Core build + debugging",
     description:
-      "You write the code live while your senior engineer unblocks architecture & API bugs line by line.",
-    outcome: "Key feature running locally",
+      "You write the code. Engineer debugs with you, line by line.",
+    outcome: null,
+    unlockBadge: null,
   },
   {
     id: 3,
-    badge: "Session 3 · 3 hrs",
-    title: "Live deploy & README polish",
-    description:
-      "Deploy cleanly to Vercel / Render / Railway so recruiters get a real URL to test immediately.",
-    outcome: "Live demo URL + clean README",
+    badge: "SESSION 3 · +3 HRS",
+    title: "Live deploy + README polish",
+    description: "A URL a recruiter can click.",
+    outcome: null,
+    unlockBadge: null,
   },
   {
     id: 4,
-    badge: "Session 4 · 3 hrs",
-    title: "Resume rewrite & re-score",
-    description:
-      "One-column, ATS-friendly bullets with real metrics, followed by a fresh resume re-score check.",
-    outcome: "Upgraded resume + before/after score",
+    badge: "SESSION 4 · +3 HRS",
+    title: "Resume rewrite + re-score",
+    description: "Before/after score card to share.",
+    outcome: null,
+    unlockBadge: null,
   },
 ] as const;
 
 const STEPS_META = [
-  { key: "roadmap", num: 1, label: "Choose Session" },
-  { key: "pricing", num: 2, label: "Select Plan" },
-  { key: "slot", num: 3, label: "Slot & Pay" },
+  { key: "roadmap", num: 1, label: "Roadmap" },
+  { key: "pricing", num: 2, label: "Pick how to start" },
+  { key: "slot", num: 3, label: "Slot + share" },
 ] as const;
 
 function loadRazorpayScript(): Promise<boolean> {
@@ -141,6 +147,8 @@ export default function BookSessionModal({
   onClose,
   report,
   confirmedBooking = null,
+  seniorsOnline = 0,
+  isNewFeature = isResumeCheckNew(),
 }: BookSessionModalProps) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -201,10 +209,8 @@ export default function BookSessionModal({
   const firstName = displayName.split(/\s+/)[0] || "there";
   const selectedAmount = plan === "FULL_SPRINT" ? 2980 : 870;
 
-  const headlineTarget =
-    overallScore >= 80
-      ? `Push your ${overallScore}/100 into the 90+ tier in live 1-on-1 sessions.`
-      : `Lift your ${overallScore}/100 to the 80+ range with a senior engineer.`;
+  const headlineTarget = `Recruiters decide in 7 seconds. Your resume scored ${overallScore}/100.`;
+  const gapCount = Math.max(3, (report?.allTips.length ?? 0) || 5);
 
   const activeSessionObj =
     ROADMAP_SESSIONS.find((s) => s.id === selectedSession) ||
@@ -448,8 +454,9 @@ export default function BookSessionModal({
                           : "bg-slate-200/70 text-slate-500 cursor-default"
                       }`}
                     >
-                      <span>{isDone ? "✓" : item.num}</span>
+                      <span>{item.num} ·</span>
                       <span>{item.label}</span>
+                      {isDone && <span>✓</span>}
                     </button>
                     {idx < STEPS_META.length - 1 && (
                       <span
@@ -457,12 +464,25 @@ export default function BookSessionModal({
                           isDark ? "text-slate-600" : "text-slate-300"
                         }`}
                       >
-                        →
+                        ·
                       </span>
                     )}
                   </React.Fragment>
                 );
               })}
+
+              {seniorsOnline > 0 && (
+                <span
+                  className={`hidden md:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                    isDark
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  senior engineer online now · next: tomorrow 10 AM
+                </span>
+              )}
             </div>
 
             <button
@@ -512,20 +532,38 @@ export default function BookSessionModal({
                   : "bg-slate-900"
               } text-white`}
             >
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ffae58]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ffae58] sm:text-[11px]">
-                <Sparkles className="h-3 w-3" />
-                Live 1-on-1 Mentorship · {roleLabel}
+              <div className="flex flex-wrap items-center gap-2">
+                {isNewFeature && (
+                  <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                    NEW
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#ffae58]">
+                  LIVE 1-ON-1 MENTORSHIP · {roleLabel.toUpperCase()}
+                </span>
               </div>
               <h2 className="mt-2 text-lg font-bold tracking-tight text-white sm:text-xl lg:text-2xl">
                 {headlineTarget}
               </h2>
-              <p className="mt-1 text-xs text-slate-300 sm:text-sm">
-                Not a course or a job promise — real live pair-programming with
-                a verified senior engineer while you write every line of code.
-              </p>
             </div>
 
             <div className="space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
+              {/* 7-second Opener + 74,000+ Seats Context */}
+              <div className="space-y-2 text-xs leading-relaxed sm:text-sm">
+                <p className={textMuted}>
+                  Campus drive, off-campus apply or LinkedIn referral — all
+                  three use the same 7-second resume scan. Below the
+                  pass-through bar, most never reach the technical round.
+                </p>
+                <p className={textMuted}>
+                  <strong className={textStrong}>
+                    74,000+ fresher seats open across TCS, Infosys, HCL and
+                    Wipro till March.
+                  </strong>{" "}
+                  Fix what the scan skips before your next interview.
+                </p>
+              </div>
+
               {/* Top Diagnostic Box */}
               {blockers.length > 0 && (
                 <div
@@ -540,7 +578,7 @@ export default function BookSessionModal({
                       isDark ? "text-red-400" : "text-red-700"
                     }`}
                   >
-                    What we detected from your resume ({overallScore}/100)
+                    WHY YOUR RESUME IS BELOW THE 7-SEC BAR
                   </p>
                   <ul className="mt-2.5 space-y-2 text-xs sm:text-sm">
                     {blockers.map((fix) => (
@@ -554,7 +592,7 @@ export default function BookSessionModal({
                               isDark ? "text-red-400" : "text-red-600"
                             }`}
                           >
-                            •
+                            ×
                           </span>
                           <span>
                             <strong className="font-semibold">
@@ -572,7 +610,7 @@ export default function BookSessionModal({
                               : "bg-red-100 text-red-700"
                           }`}
                         >
-                          -{fix.potentialGain} pts
+                          −{fix.potentialGain} pts
                         </span>
                       </li>
                     ))}
@@ -580,23 +618,15 @@ export default function BookSessionModal({
                 </div>
               )}
 
-              {/* Step 1 Instruction */}
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <h3 className={`text-base font-bold ${textStrong}`}>
-                    Pick 1 starting session (3 hours live)
-                  </h3>
-                  <p className={`mt-0.5 text-xs ${textMuted}`}>
-                    Choose the session you want to begin with — you can upgrade
-                    to all 4 sessions in the next step if you like.
-                  </p>
-                </div>
-                <span
-                  className={`text-xs font-semibold ${
-                    isDark ? "text-[#ffae58]" : "text-amber-700"
-                  }`}
+              {/* Step 1 Instruction / Roadmap Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p
+                  className={`text-[11px] font-bold uppercase tracking-wider ${textMuted}`}
                 >
-                  Selected: Session {selectedSession} · ₹870
+                  12-HOUR ROADMAP · 4 SESSIONS × 3 HRS
+                </p>
+                <span className={`text-xs ${textMuted}`}>
+                  100% live · you write every line
                 </span>
               </div>
 
@@ -604,10 +634,14 @@ export default function BookSessionModal({
               <div
                 role="radiogroup"
                 aria-label="Choose starting session"
-                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4"
               >
                 {ROADMAP_SESSIONS.map((item) => {
                   const isSelected = selectedSession === item.id;
+                  const outcomeLine =
+                    item.id === 1
+                      ? `Closes the biggest 3 of your ${gapCount} gaps.`
+                      : item.outcome;
                   return (
                     <button
                       key={item.id}
@@ -615,7 +649,7 @@ export default function BookSessionModal({
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => setSelectedSession(item.id)}
-                      className={`group flex h-full cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+                      className={`group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
                         isSelected
                           ? isDark
                             ? "border-2 border-[#ffae58] bg-[#2c1e11]/70 shadow-md ring-2 ring-[#ffae58]/20"
@@ -625,6 +659,12 @@ export default function BookSessionModal({
                           : "border-slate-200 bg-slate-50/70 hover:border-[#ffae58]/60 hover:bg-white"
                       }`}
                     >
+                      {item.unlockBadge && (
+                        <span className="absolute -top-2.5 right-3 rounded-md bg-[#ffae58] px-2 py-0.5 text-[10px] font-bold text-slate-950 shadow-xs">
+                          {item.unlockBadge}
+                        </span>
+                      )}
+
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span
@@ -661,53 +701,70 @@ export default function BookSessionModal({
                         </p>
                       </div>
 
-                      <div
-                        className={`mt-4 border-t pt-2.5 ${
-                          isDark ? "border-slate-700/70" : "border-slate-200/80"
-                        }`}
-                      >
-                        <p
-                          className={`text-[11px] font-semibold ${
-                            isDark ? "text-emerald-400" : "text-emerald-700"
+                      {outcomeLine && (
+                        <div
+                          className={`mt-4 border-t pt-2.5 ${
+                            isDark ? "border-slate-700/70" : "border-slate-200/80"
                           }`}
                         >
-                          Outcome: {item.outcome}
-                        </p>
-                      </div>
+                          <p
+                            className={`text-[11px] font-semibold ${
+                              isDark ? "text-emerald-400" : "text-emerald-700"
+                            }`}
+                          >
+                            {outcomeLine}
+                          </p>
+                        </div>
+                      )}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Trust Strip + Footer CTA */}
+              {/* Availability Strip + Footer CTA */}
               <div
                 className={`flex flex-col justify-between gap-4 border-t pt-5 sm:flex-row sm:items-center ${
                   isDark ? "border-slate-800" : "border-slate-200"
                 }`}
               >
-                <div
-                  className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${textMuted}`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <UserCheck className="h-4 w-4 text-emerald-500" />
-                    Aadhaar + PAN verified senior engineer
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <VideoOff className="h-4 w-4 text-amber-500" />
-                    Google Meet · no camera needed
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                    100% refund if unmatched in 24 hrs
-                  </span>
-                </div>
+                {seniorsOnline > 0 ? (
+                  <div
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${
+                      isDark
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    }`}
+                  >
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>
+                      senior engineer online now · next slot: tomorrow 10 AM
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${textMuted}`}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <UserCheck className="h-4 w-4 text-emerald-500" />
+                      Aadhaar + PAN verified senior engineer
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <VideoOff className="h-4 w-4 text-amber-500" />
+                      Google Meet · no camera needed
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                      100% refund if unmatched in 24 hrs
+                    </span>
+                  </div>
+                )}
 
                 <button
                   type="button"
                   onClick={() => setStep("pricing")}
                   className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ffae58] px-6 py-3 text-sm font-bold text-slate-950 shadow-sm transition-all hover:brightness-95 sm:w-auto"
                 >
-                  Continue with Session {selectedSession}
+                  Choose how to start
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -719,18 +776,22 @@ export default function BookSessionModal({
         {activeStep === "pricing" && (
           <div className="space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className={`text-lg font-bold sm:text-xl ${textStrong}`}>
-                  Choose how you want to start
-                </h2>
-                <p className={`mt-1 text-xs sm:text-sm ${textMuted}`}>
-                  Book only{" "}
-                  <strong className={textStrong}>
-                    Session {selectedSession} ({activeSessionObj.title})
-                  </strong>{" "}
-                  for ₹870, or unlock all 4 sessions together and save ₹500.
+              {seniorsOnline > 0 ? (
+                <div
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+                    isDark
+                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                      : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  senior engineer online now · next: tomorrow 10 AM
+                </div>
+              ) : (
+                <p className={`text-xs font-medium ${textMuted}`}>
+                  Pick your starting option below
                 </p>
-              </div>
+              )}
 
               <button
                 type="button"
@@ -743,7 +804,7 @@ export default function BookSessionModal({
             </div>
 
             <div className="grid gap-6 pt-2 md:grid-cols-2 md:gap-5">
-              {/* Plan 1: Single Session */}
+              {/* Plan 1: Kickoff */}
               <div
                 className={`relative flex flex-col justify-between rounded-2xl border-2 border-[#ffae58] p-6 shadow-sm ${
                   isDark ? "bg-[#1a1816]" : "bg-amber-50/40"
@@ -759,14 +820,14 @@ export default function BookSessionModal({
                       isDark ? "text-[#ffae58]" : "text-amber-700"
                     }`}
                   >
-                    SINGLE SESSION · SESSION {selectedSession} ONLY
+                    KICKOFF · SESSION {selectedSession} · 3 HRS
                   </p>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className={`text-3xl font-extrabold ${textStrong}`}>
                       ₹870
                     </span>
                     <span className={`text-xs ${textMuted}`}>
-                      for 3 live hours
+                      then pay-as-you-go
                     </span>
                   </div>
                   <p
@@ -774,8 +835,8 @@ export default function BookSessionModal({
                       isDark ? "text-slate-300" : "text-slate-600"
                     }`}
                   >
-                    Focus on <strong>{activeSessionObj.title}</strong>.
-                    Continue with remaining sessions later only if you loved it.
+                    Live project + clean GitHub + README. Continue only if you
+                    loved Session {selectedSession}.
                   </p>
 
                   <ul
@@ -785,15 +846,19 @@ export default function BookSessionModal({
                   >
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-500" />
-                      3-hour 1-on-1 live session for Session {selectedSession}
+                      Live deployment URL
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-500" />
-                      Senior engineer matched in under 2 hrs
+                      Clean GitHub repo + README
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-500" />
-                      ₹870 full refund if unmatched within 24 hrs
+                      Senior engineer, live Meet, no camera needed
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-emerald-500" />
+                      ₹870 refund if not matched in 24 hrs
                     </li>
                   </ul>
                 </div>
@@ -805,12 +870,15 @@ export default function BookSessionModal({
                       setPlan("SINGLE_SESSION");
                       setStep("slot");
                     }}
-                    className="w-full rounded-xl bg-[#ffae58] px-4 py-3 text-sm font-bold text-slate-950 shadow-sm transition-all hover:brightness-95"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffae58] px-4 py-3 text-sm font-bold text-slate-950 shadow-sm transition-all hover:brightness-95"
                   >
-                    Select Session {selectedSession} · ₹870
+                    <span>Lock Session {selectedSession} · pay ₹870</span>
+                    <span className="rounded-md bg-emerald-700 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                      +15 pts
+                    </span>
                   </button>
                   <p className={`text-center text-[11px] ${textMuted}`}>
-                    Pay per session total for 4 sessions: ₹3,480
+                    Total if you do all 4 this way: ₹3,480
                   </p>
                 </div>
               </div>
@@ -820,14 +888,14 @@ export default function BookSessionModal({
                 className={`relative flex flex-col justify-between rounded-2xl border p-6 shadow-sm ${subtleSurface}`}
               >
                 <span className="absolute -top-3 right-6 rounded-full bg-emerald-600 px-3 py-0.5 text-[11px] font-bold text-white">
-                  Save ₹500
+                  Save ₹500 · +45 pts aim
                 </span>
 
                 <div>
                   <p
                     className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}
                   >
-                    FULL SPRINT · ALL 4 SESSIONS (12 HRS)
+                    FULL SPRINT · ALL 4 SESSIONS
                   </p>
                   <div className="mt-2 flex items-baseline gap-2.5">
                     <span className={`text-3xl font-extrabold ${textStrong}`}>
@@ -842,8 +910,8 @@ export default function BookSessionModal({
                       isDark ? "text-slate-300" : "text-slate-600"
                     }`}
                   >
-                    All 4 sessions covered end-to-end with one dedicated senior
-                    engineer and priority evening/weekend scheduling.
+                    All 12 hours locked. Priority weekend/evening, first in the
+                    match queue.
                   </p>
 
                   <ul
@@ -853,15 +921,19 @@ export default function BookSessionModal({
                   >
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-500" />
-                      All 4 sessions included (Repo → Build → Deploy → Resume)
+                      Everything in Kickoff
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-500" />
-                      Priority weekend &amp; 7–10 PM IST slots
+                      Sessions 2, 3, 4 included (₹500 off)
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-500" />
-                      Before/after resume re-score &amp; GitHub cleanup
+                      Priority slot: weekend or 7–10 PM
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-emerald-500" />
+                      Before/after share card for LinkedIn
                     </li>
                   </ul>
                 </div>
@@ -873,16 +945,19 @@ export default function BookSessionModal({
                       setPlan("FULL_SPRINT");
                       setStep("slot");
                     }}
-                    className={`w-full rounded-xl px-4 py-3 text-sm font-bold shadow-sm transition-all ${
+                    className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold shadow-sm transition-all ${
                       isDark
                         ? "bg-white text-slate-950 hover:bg-slate-100"
                         : "bg-slate-900 text-white hover:bg-slate-800"
                     }`}
                   >
-                    Select Full Sprint · ₹2,980
+                    <span>Lock full sprint · pay ₹2,980</span>
+                    <span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                      +45 pts
+                    </span>
                   </button>
                   <p className={`text-center text-[11px] ${textMuted}`}>
-                    Protected in escrow · released milestone by milestone
+                    All milestones in escrow · released as you approve
                   </p>
                 </div>
               </div>
@@ -895,9 +970,9 @@ export default function BookSessionModal({
                   : "border-emerald-200 bg-emerald-50 text-emerald-800"
               }`}
             >
-              <strong className="font-semibold">Escrow protection:</strong> Your
-              payment stays protected in escrow and is released to the engineer
-              only after your session completes satisfactorily.
+              <strong className="font-semibold">Safe by default:</strong> escrow
+              per session · each released only after you mark it done · rated
+              below 3★ = next session free or refund
             </div>
           </div>
         )}

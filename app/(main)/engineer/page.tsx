@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
-import { Eye, ReceiptText, Activity, CheckCircle, Mail } from "lucide-react";
+import { Eye, ReceiptText, Activity, CheckCircle, Mail, FileCheck2, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { isResumeCheckNew } from "@/lib/resumeLaunch";
 import StatCard, { Period } from "@/components/dashboard/StatCard";
 import ProjectDistribution from "@/components/dashboard/ProjectDistribution";
 import RevenueChart from "@/components/dashboard/RevenueChart";
@@ -286,6 +288,37 @@ export default function EngineerDashboardPage() {
         >
           Start Tour
         </button>
+      </div>
+
+      {/* Surface 1: Dashboard home Resume Check banner */}
+      <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border)] bg-white p-4 shadow-xs dark:bg-card sm:flex-row sm:items-center sm:px-5">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0b1224] text-[#FFAE58] dark:bg-[#2c1e11]">
+            <FileCheck2 size={18} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-[var(--text-primary)]">
+                Resume Check
+              </span>
+              {isResumeCheckNew() && (
+                <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                  NEW
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              Free · 60 sec · see what a recruiter sees
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/engineer/resume-checker"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-background px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[#FFAE58] hover:text-[#FFAE58]"
+        >
+          Check my resume
+          <ArrowRight size={14} />
+        </Link>
       </div>
 
       <div className="flex flex-col xl:flex-row w-full p-1 gap-6 xl:gap-0">

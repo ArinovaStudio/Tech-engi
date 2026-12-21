@@ -8,6 +8,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import SocketAnnouncer from "@/components/SocketAnnouncer";
 import FacebookPixel from "@/components/FacebookPixel";
+import DisableRightClick from "@/components/DisableRightClick";
 
 
 const sans = localFont({
@@ -325,6 +326,7 @@ export default function RootLayout({
         <FacebookPixel />
 
         <Providers>
+          <DisableRightClick />
           <SocketAnnouncer />
           {children}
         </Providers>

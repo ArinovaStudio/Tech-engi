@@ -6,7 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, CreditCard, Users, MessageSquare, LogOut, ChevronLeft, ChevronRight,
   User, UserKeyIcon, FolderKanban, Presentation, Lightbulb, FileUp, Handshake, Bug, Paperclip, Send,
-  Headset, Tag, Link2, X, FileCheck2
+  Headset, Tag, Link2, X, FileCheck2, Mail, Sparkles, ArrowUpRight, MessageSquareHeart
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { dashboardTourSteps } from "@/config/dashboardTourSteps";
@@ -395,7 +395,57 @@ export default function Sidebar({
         {nav.map((item) => <NavLink key={item.label} item={item} collapsed={collapsed} />)}
       </nav>
 
-      <div className="border-t border-[var(--sidebar-border)] p-4 bg-sidebar">
+      <div className="border-t border-[var(--sidebar-border)] p-3 bg-sidebar space-y-2.5">
+        {(isEngineer || isClient) && (
+          <a
+            href="mailto:tarun.founder@techengi.in?subject=TechEngi%20Feedback"
+            title="Send your feedback : tarun.founder@techengi.in"
+            className={`group relative block overflow-hidden rounded-2xl border border-[#FFAE58]/40 bg-gradient-to-br from-[#FFF6E8] via-[#FFFBF4] to-white dark:from-[#2a1d11] dark:via-[#1b1724] dark:to-[#13141f] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FFAE58] hover:shadow-md ${collapsed ? "md:flex md:items-center md:justify-center md:p-2.5" : "p-3.5"
+              }`}
+          >
+            {/* Collapsed rail icon only */}
+            <span
+              className={`hidden h-9 w-9 items-center justify-center rounded-xl bg-[#FFAE58]/20 text-[#D97706] dark:text-[#FFAE58] ${collapsed ? "md:flex" : ""
+                }`}
+            >
+              <Mail size={17} />
+            </span>
+
+            {/* Expanded full card */}
+            <div className={`space-y-2.5 ${collapsed ? "md:hidden" : ""}`}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FFAE58] text-slate-950 shadow-xs">
+                    <MessageSquareHeart size={15} />
+                  </span>
+                  <div>
+                    <p className="flex items-center gap-1 text-xs font-bold text-slate-900 dark:text-slate-100">
+                      Send your feedback
+                    </p>
+                    <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
+                      Direct line to the founder
+                    </p>
+                  </div>
+                </div>
+                <ArrowUpRight
+                  size={15}
+                  className="shrink-0 text-[#D97706] dark:text-[#FFAE58] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 rounded-xl border border-[#FFAE58]/30 bg-white/90 dark:bg-black/30 px-2.5 py-2">
+                <Mail
+                  size={13}
+                  className="shrink-0 text-[#D97706] dark:text-[#FFAE58]"
+                />
+                <span className="break-all text-[11px] font-semibold tracking-tight text-slate-800 dark:text-[#FFAE58] group-hover:underline">
+                  tarun.founder@techengi.in
+                </span>
+              </div>
+            </div>
+          </a>
+        )}
+
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
           className={`w-full flex items-center font-semibold gap-3 px-4 py-3 rounded-xl text-[15px] text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all ${collapsed ? "md:justify-center md:px-0" : ""}`}

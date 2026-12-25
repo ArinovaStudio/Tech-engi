@@ -79,7 +79,7 @@ export default function NashediAI() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="text-[1.05rem] font-bold sm:text-[1.1rem]">From project requirements to relevant engineers, powered by Nashedi AI.</span>
           <a href={LINKS.shipRequirement} className="rounded-[10px] bg-gold px-[22px] py-[13px] font-extrabold text-navy hover:brightness-95">
-            Ship Your Requirement →
+            Free AI SOW Scoping →
           </a>
         </div>
       </div>

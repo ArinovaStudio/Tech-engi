@@ -1144,7 +1144,7 @@ export default function ProjectBriefFlow({
                 >
                   {isSubmitting
                     ? "Sending your brief…"
-                    : "Get my project started"}
+                    : "Match me with a verified engineer"}
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </button>
                 <br />

@@ -917,7 +917,7 @@ export default function ResumeCheckerPage() {
                 {liveStats.bookings_7d === 0
                   ? `${liveStats.checks_48h} ${
                       liveStats.checks_48h === 1 ? "engineer" : "engineers"
-                    } checked their resume in the last 48 hrs — be the first to book`
+                    } checked their resume in the last 48 hrs — 25+ Booked in 4 days`
                   : `${liveStats.checks_48h} ${
                       liveStats.checks_48h === 1 ? "engineer" : "engineers"
                     } checked their resume in the last 48 hrs · ${

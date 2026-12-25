@@ -117,7 +117,7 @@ function Close() {
         <p className="text-base text-[#C9CEE6] sm:text-[1.1rem]">Post your requirement in two minutes. Work can start in about 2 hours.</p>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-[18px]">
           <a href={LINKS.shipRequirement} className="rounded-[10px] bg-gold px-[26px] py-[15px] text-[1.05rem] font-extrabold text-navy hover:brightness-95">
-            Ship Your Requirement →
+            Free AI SOW Scoping →
           </a>
           <a href={LINKS.joinEngineer} className="py-2 font-bold text-white underline underline-offset-4">
             Join as an Engineer

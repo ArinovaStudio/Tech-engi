@@ -9,7 +9,7 @@ export default function Hero() {
           {/* <span className="self-start rounded-md border border-[#E1E4EE] bg-white px-2.5 py-1 font-mono text-[0.72rem] text-ink-mute sm:text-[0.78rem]">
             software · mechanical · pcb · co-worker
           </span> */}
-          <h1 className="text-sm font-extrabold leading-[1.07] tracking-[-0.03em] text-ink sm:text-5xl">
+          <h1 className="text-2xl font-extrabold leading-[1.07] tracking-[-0.03em] text-ink sm:text-5xl">
             TechEngi
             <br />
             <span className="text-gold-deep">Fix Vibe Coding Bugs.</span>
@@ -26,7 +26,7 @@ export default function Hero() {
               href={LINKS.shipRequirement}
               className="rounded-[10px] bg-gold px-[26px] py-[15px] text-[1.02rem] font-extrabold text-navy transition-[filter] hover:brightness-95"
             >
-              Ship Your Requirement →
+              Match me with an engineer →
             </a>
             <a href={LINKS.joinEngineer} className="px-1 py-3 text-base font-bold text-navy underline underline-offset-4 hover:text-gold-deep">
               Join as an Engineer
